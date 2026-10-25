@@ -30,6 +30,7 @@ const HirelingScript := preload("res://scripts/hireling.gd")
 const PartySheetScript := preload("res://scripts/party_sheet.gd")
 const ShopScript := preload("res://scripts/shop.gd")
 const GeneratorScript := preload("res://scripts/dungeon_generator.gd")
+const WildsScript := preload("res://scripts/wilds_generator.gd")
 const LayoutScript := preload("res://scripts/dungeon_layout.gd")
 const RosterScript := preload("res://scripts/enemy_roster.gd")
 
@@ -573,6 +574,103 @@ func _run_dungeon_checks() -> void:
 	for line in problems.slice(0, 6):
 		_say("    " + line)
 
+	# --- Out of doors ----------------------------------------------------------------------
+	var outdoor_quests := 0
+	var indoor_same := true
+	for i in range(40):
+		var q = QuestDefScript.generate(77_000 + i, 2)
+		if q.is_outdoor():
+			outdoor_quests += 1
+			if QuestDefScript.site_entry(q.site).is_empty() 					or not (QuestDefScript.site_entry(q.site)["themes"] as Array).has(q.theme):
+				indoor_same = false
+	_check(outdoor_quests > 0 and outdoor_quests < 40,
+		"some quests go out of doors and some stay in (%d of 40 out)" % outdoor_quests)
+	_check(indoor_same, "and an outdoor quest is only sent where its theme can be met")
+	var wa = WildsScript.generate(9001, 3, 22, "warren", "woods")
+	var wb = WildsScript.generate(9001, 3, 22, "warren", "woods")
+	_check(_layout_sig(wa) == _layout_sig(wb) and wa.outdoor, "the same seed grows the same wood")
+	var w_connected := true
+	var w_placed := true
+	var w_hidden := true
+	var w_counts := true
+	var w_walls := true
+	var w_problems: Array = []
+	var w_houses := true
+	for site_kind in _site_kinds():
+		var site: Dictionary = site_kind[0]
+		var kind: String = site_kind[1]
+		for tier in range(1, QuestDefScript.MAX_TIER + 1):
+			for i in range(6):
+				var quest_seed := 3000 + tier * 100 + i
+				var budget: int = QuestDefScript.ENEMY_BUDGET_BASE 					+ QuestDefScript.ENEMY_BUDGET_STEP * (tier - 1)
+				var themes: Array = site["themes"]
+				var theme := String(themes[i % themes.size()])
+				var L = WildsScript.generate(quest_seed, tier, budget, theme, String(site["id"]), kind)
+				if L.room_with_role("boss").is_empty() or L.room_with_role("entrance").is_empty() 						or L.party_spawns.size() < GameState.PARTY_MAX:
+					w_placed = false
+					w_problems.append("seed %d no boss, entrance or party room" % quest_seed)
+				if kind == "scatter" and not L.doors.is_empty():
+					w_walls = false
+				if kind == "homestead":
+					var indoor := 0
+					for r in L.regions:
+						if r.get("indoor", false):
+							indoor += 1
+					if L.doors.size() != indoor or indoor < 1:
+						w_houses = false
+						w_problems.append("seed %d tier %d: %d houses, %d doors" % [
+							quest_seed, tier, indoor, L.doors.size()])
+				# Every square nothing solid stands on, walked to from the party, 8 squares a side.
+				var solid := {}
+				var used := {}
+				for f in L.features:
+					for sq in f["squares"]:
+						var k := Vector2i(roundi(sq.x), roundi(sq.z))
+						if not L.is_floor_at(sq.x, sq.z) or used.has(k):
+							w_placed = false
+							w_problems.append("seed %d %s misplaced at %s" % [quest_seed, f["type"], sq])
+						used[k] = true
+						solid[k] = true
+				var open := {}
+				for t in L.tiles:
+					for sq in LayoutScript.squares_in(Rect2i(t, Vector2i.ONE)):
+						var k := Vector2i(roundi(sq.x), roundi(sq.z))
+						if not solid.has(k):
+							open[k] = true
+				var start := Vector2i(roundi(L.party_spawns[0].x), roundi(L.party_spawns[0].z))
+				var seen := {start: true}
+				var queue: Array = [start]
+				while not queue.is_empty():
+					var q: Vector2i = queue.pop_back()
+					for d in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+						if open.has(q + d) and not seen.has(q + d):
+							seen[q + d] = true
+							queue.append(q + d)
+				if seen.size() != open.size():
+					w_connected = false
+					w_problems.append("seed %d tier %d: %d of %d squares reachable" % [
+						quest_seed, tier, seen.size(), open.size()])
+				for e in L.enemies:
+					var k := Vector2i(roundi(e["at"].x), roundi(e["at"].z))
+					if not L.is_floor_at(e["at"].x, e["at"].z) or used.has(k) 							or L.region_at(e["at"].x, e["at"].z) != int(e["room"]):
+						w_placed = false
+						w_problems.append("seed %d enemy misplaced at %s" % [quest_seed, e["at"]])
+					used[k] = true
+				var lead = RosterScript.find(String(L.enemies[0]["kind"])) if not L.enemies.is_empty() else null
+				if lead == null or not lead.is_boss 						or L.enemies.size() > GeneratorScript.roster(quest_seed, tier, budget, theme).size():
+					w_counts = false
+				# The boss, at least, is never in sight of the arrival.
+				if lead != null and L.enemies[0]["at"].distance_to(L.party_spawns[0]) < WildsScript.AMBUSH_CLEAR:
+					w_hidden = false
+	_check(w_walls, "an open site has no doors")
+	_check(w_houses, "a homestead has at least one house, each with its one door")
+	_check(w_placed, "every outdoor site has an entrance, a boss zone, room for a full party, and nothing stacked or on the rim")
+	_check(w_connected, "no scatter of cover cuts off any open square of any outdoor site")
+	_check(w_counts, "the boss leads an outdoor roster, and nobody is placed who was not on it")
+	_check(w_hidden, "and the boss starts out of sight of where the party comes in")
+	for line in w_problems.slice(0, 6):
+		_say("    " + line)
+
 	# --- A real one, and its alarm ---------------------------------------------------------
 	GameState.clear()
 	GameState.add_member(CharacterClassesScript.make("soldier", "Delver"))
@@ -736,6 +834,15 @@ func _run_body_checks() -> void:
 	quest.remove_child(shaman)
 	shaman.queue_free()
 	await _leave_quest(quest, "retreat")
+
+
+func _site_kinds() -> Array:
+	## Every outdoor site paired with every layout it can be built in.
+	var out: Array = []
+	for site in QuestDefScript.SITES:
+		for kind in (site["layouts"] as Dictionary):
+			out.append([site, String(kind)])
+	return out
 
 
 func _layout_sig(L) -> String:
@@ -1493,7 +1600,8 @@ func _run_economy_checks() -> void:
 				"defending against a real blow earned parry (%d)"
 					% int(view.skill_xp_earned.get("parry_skill", 0)))
 			var die: int = foe.consume_skill_die()
-			_check(die >= 1 and die <= 5,
+			# Any face of the d20 (D20Script.roll): the check is that a die arrived at all.
+			_check(die >= 1 and die <= 20,
 				"and the attacker was told what their die came up (%d)" % die)
 		else:
 			_check(false, "the quest has an enemy to test the combat hooks with")

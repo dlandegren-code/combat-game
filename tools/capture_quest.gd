@@ -16,6 +16,9 @@ const QuestDefScript := preload("res://scripts/quest_def.gd")
 @export var quest_seed := 7171
 @export var tier := 2
 @export var theme := "crypt"
+## A QuestDef.SITES id to send the quest out of doors to, or "" to leave it where the seed put it.
+@export var site := ""
+@export var site_layout := "scatter"
 ## Frame the first enemy whose name starts with this, if any (else the first dressing body).
 @export var focus_enemy := "Ghoul"
 ## Also seat the boss on his throne and shoot him there (quest_throne.png), then again once
@@ -29,6 +32,9 @@ func _ready() -> void:
 		GameState.add_member(CharacterClassesScript.make(c[0], c[1]))
 	var def = QuestDefScript.generate(quest_seed, tier)
 	def.theme = theme
+	if site != "":
+		def.site = site
+		def.site_layout = site_layout
 	GameState.accept_quest(def)
 	var quest := QuestScene.instantiate()
 	add_child(quest)
@@ -46,6 +52,27 @@ func _ready() -> void:
 	centre /= maxf(1.0, party.size())
 	await _shoot(cam, centre, "res://.summer/local/quest_party.png")
 	await _shoot(cam, centre, "res://.summer/local/quest_overview.png", 16.0)
+	if site != "":
+		# The whole field from above, and the alarm state, for an outdoor site.
+		var field_room = get_tree().root.find_child("DungeonRoom", true, false)
+		var b: Rect2 = field_room.layout.bounds()
+		var mid := Vector3(b.get_center().x, 0.0, b.get_center().y)
+		cam.global_position = mid + Vector3(0.0, maxf(b.size.x, b.size.y) * 1.25, b.size.y * 0.35)
+		cam.look_at(mid, Vector3.UP)
+		cam.set("pivot", mid)
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png("res://.summer/local/quest_field.png")
+		var cm = quest.get_node_or_null("CombatManager")
+		print("[CaptureQuest] exploring=%s" % (cm.is_exploring() if cm != null else "?"))
+		# A house on the field, from in front of its door.
+		if not field_room.layout.doors.is_empty():
+			var g: Dictionary = field_room.layout.door_geometry(field_room.layout.doors[0])
+			var door_at: Vector3 = g["seal_at"]
+			cam.global_position = door_at + Vector3(4.0, 6.0, -9.0)
+			cam.look_at(door_at + Vector3(0, 1.0, 0), Vector3.UP)
+			cam.set("pivot", door_at)
+			await get_tree().create_timer(0.8).timeout
+			get_viewport().get_texture().get_image().save_png("res://.summer/local/quest_house.png")
 	# Low and from outside the room, so a wall stands between the lens and the party: what the
 	# occlusion fader is for.
 	cam.global_position = centre + Vector3(0.0, 3.5, 11.0)

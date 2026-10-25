@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/preview_alpine.gd" id="1"]
+
+[node name="PreviewAlpine" type="Node3D"]
+script = ExtResource("1")
+names = PackedStringArray("SM_Env_MountainRange_01", "SM_Env_MountainRange_02", "SM_Env_MountainRange_03", "SM_Env_MountainRange_04", "SM_Env_Background_Trees_01", "SM_Env_Background_Trees_02", "SM_Env_Rock_Cliff_02", "SM_Env_Rock_Cliff_03", "SM_Env_Rock_Cliff_05", "SM_Env_Rock_Cliff_06", "SM_Env_Rock_Cliff_07", "SM_Prop_Wood_Pile_01", "SM_Env_Rock_Rough_02", "SM_Env_Rock_05", "SM_Env_Rock_06", "SM_Env_Rock_08", "SM_Env_Rock_09", "SM_Env_Rock_010", "SM_Env_Ground_Mound_Large_01", "SM_Env_Snow_Mound_03")
+spacing = 30.0

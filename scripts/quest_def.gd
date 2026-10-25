@@ -93,9 +93,60 @@ const THEMES := [
 	},
 ]
 
+## WHERE the job is, as against who is there (the theme). "indoor" is the rooms-and-corridors
+## dungeon; anything else is one open area out of doors, a SITES id, which decides the biome it
+## is built in and what it is called. Built by WildsGenerator rather than DungeonGenerator.
+const INDOOR := "indoor"
+
+## The outdoor sites, with the themes that can be met there, how often a quest of one of those
+## themes is out of doors, and the words an outdoor job is named out of (the TASK still comes
+## from the theme: you smoke out goblins and drive out raiders wherever they are).
+##
+## `layouts` are WildsGenerator layout ids and how often each is drawn: "scatter" is open ground
+## with rocks, trees and bushes; "homestead" puts buildings on it that can be entered.
+const SITES := [
+	{
+		"id": "woods",
+		"label": "woodland camp",
+		"themes": ["dungeon", "warren"],
+		"adjective": ["Whispering", "Green", "Tangled", "Mossy", "Quiet"],
+		"place": ["Wood", "Glade", "Copse", "Thicket", "Hollow"],
+		"layouts": {"scatter": 0.6, "homestead": 0.4},
+	},
+	{
+		"id": "plain",
+		"label": "camp on the open plain",
+		"themes": ["dungeon", "raiders"],
+		"adjective": ["Windswept", "Open", "Broken", "Long", "Golden"],
+		"place": ["Fields", "Downs", "Heath", "Moor", "Steading"],
+		"layouts": {"scatter": 0.5, "homestead": 0.5},
+	},
+	{
+		"id": "winter",
+		"label": "camp in the snow",
+		"themes": ["raiders", "warren"],
+		"adjective": ["Frozen", "White", "Bitter", "Silent", "Frostbitten"],
+		"place": ["Pass", "Pinewood", "Crag", "Hollow", "Ridge"],
+		"layouts": {"scatter": 0.6, "homestead": 0.4},
+	},
+	{
+		"id": "deepwood",
+		"label": "camp in the deep wood",
+		"themes": ["warren", "dungeon", "crypt"],
+		"adjective": ["Drowned", "Black", "Weeping", "Rotting", "Shadowed"],
+		"place": ["Wood", "Pines", "Mire", "Thicket", "Weald"],
+		"layouts": {"scatter": 0.7, "homestead": 0.3},
+	},
+]
+## How often a theme that has an outdoor site to go to is sent out to it.
+const OUTDOOR_CHANCE := 0.5
+
 @export var quest_seed: int = 0
 @export var tier: int = 1
 @export var theme: String = "dungeon"
+@export var site: String = INDOOR
+## WildsGenerator layout id, for an outdoor site; "" indoors.
+@export var site_layout: String = ""
 @export var title: String = ""
 @export var enemy_budget: int = 0
 @export var loot_budget: int = 0
@@ -128,7 +179,63 @@ static func generate(from_seed: int, at_tier: int) -> QuestDef:
 	def.loot_budget = LOOT_BUDGET_BASE + LOOT_BUDGET_STEP * step
 	def.reward_gold = _varied(rng, REWARD_GOLD_BASE + REWARD_GOLD_STEP * step)
 	def.reward_xp = _varied(rng, REWARD_XP_BASE + REWARD_XP_STEP * step)
+
+	# Out of doors or in. Drawn LAST, so every roll above is the one it always was: a quest that
+	# stays indoors is the quest it was before there were outdoor sites.
+	var sites: Array = sites_for(def.theme)
+	if not sites.is_empty() and rng.randf() < OUTDOOR_CHANCE:
+		var entry: Dictionary = sites[rng.randi() % sites.size()]
+		def.site = String(entry["id"])
+		def.site_layout = _weighted(rng, entry["layouts"])
+		def.title = _outdoor_name_from(rng, theme_entry, entry)
 	return def
+
+
+static func sites_for(theme_id: String) -> Array:
+	## The outdoor sites a theme can be met at, in SITES order.
+	var out: Array = []
+	for entry in SITES:
+		if (entry["themes"] as Array).has(theme_id):
+			out.append(entry)
+	return out
+
+
+static func site_entry(site_id: String) -> Dictionary:
+	for entry in SITES:
+		if String(entry["id"]) == site_id:
+			return entry
+	return {}
+
+
+static func _weighted(rng: RandomNumberGenerator, weights: Dictionary) -> String:
+	## One key of `weights`, by weight, in the dictionary's own (written) order.
+	var total := 0.0
+	for k in weights:
+		total += float(weights[k])
+	var roll := rng.randf() * total
+	var last := ""
+	for k in weights:
+		last = String(k)
+		roll -= float(weights[k])
+		if roll < 0.0:
+			return last
+	return last
+
+
+static func _outdoor_name_from(rng: RandomNumberGenerator, theme_entry: Dictionary,
+		site_def: Dictionary) -> String:
+	var task: Array = theme_entry["task"]
+	var adjective: Array = site_def["adjective"]
+	var place: Array = site_def["place"]
+	return "%s the %s %s" % [
+		task[rng.randi() % task.size()],
+		adjective[rng.randi() % adjective.size()],
+		place[rng.randi() % place.size()],
+	]
+
+
+func is_outdoor() -> bool:
+	return site != INDOOR
 
 
 static func offer(from_seed: int, party_level: int) -> QuestDef:
@@ -194,6 +301,8 @@ func tier_label() -> String:
 
 
 func theme_label() -> String:
+	if is_outdoor():
+		return String(site_entry(site).get("label", site))
 	for entry in THEMES:
 		if String(entry["id"]) == theme:
 			return String(entry["label"])
@@ -209,8 +318,8 @@ func danger_line() -> String:
 	## real one — the generator's roster for this seed (DungeonGenerator.roster), which is
 	## worked out without building the floor plan — but the board still says "about", because
 	## a full dungeon can run out of room to stand somebody in.
-	return "%s — a %s, about %d of them down there" % [
-		tier_label(), theme_label(), enemy_count()]
+	return "%s — a %s, about %d of them %s" % [
+		tier_label(), theme_label(), enemy_count(), "out there" if is_outdoor() else "down there"]
 
 
 func enemy_count() -> int:

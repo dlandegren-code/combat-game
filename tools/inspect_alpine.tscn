@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/inspect_model.gd" id="1"]
+
+[node name="InspectAlpine" type="Node3D"]
+script = ExtResource("1")
+models = PackedStringArray("res://assets/Synty/PolygonAlpine/Models/SM_Env_Pine_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Pine_04.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Pine_NoLeaves_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Bush_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Grass_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_GroundCover_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Branch_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Rock_Cliff_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Snow_Mound_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Rock_03.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Prop_Campfire_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Background_Trees_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_MountainRange_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Flowers_01.fbx", "res://assets/Synty/PolygonAlpine/Models/SM_Env_Moss_Lumps_01.fbx")
+report = "res://.summer/local/alpine_report.txt"

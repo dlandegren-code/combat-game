@@ -24,6 +24,11 @@ var quest_seed := 0
 var tier := 1
 ## The quest's theme (QuestDef.THEMES id): who lives here.
 var theme := "dungeon"
+## Out of doors (WildsGenerator): one open area split into zones that are regions WITHOUT walls
+## between them, ringed by scenery rather than walls. Only a region with `indoor` set (a
+## building) is walled. `biome` is the QuestDef.SITES id it is built in.
+var outdoor := false
+var biome := ""
 
 ## Every room and corridor, by id (its index here). Each is
 ##   {id, kind: "room" | "corridor", rect: Rect2i in tiles, role, depth, parent}
@@ -48,6 +53,9 @@ var enemies: Array = []
 ## `normal` points from the wall the thing is against into the room, and `squares` are the play
 ## squares it takes up, which nothing else may then be put on. Types the builder knows:
 ##   throne, banner, chest, barrel, crate, pillar, vessel, circle, table, bench, rack, statue, runestone (raiders only)
+## and out of doors:
+##   tree, bush, rock (own their square, give cover, see past them), boulder (fills its square,
+##   blocks sight), campfire (on a grid crossing, like the vessel)
 var features: Array = []
 
 ## {path: String, at: Vector3} — items lying loose on the floor.

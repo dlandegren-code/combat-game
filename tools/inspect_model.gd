@@ -19,11 +19,15 @@ const MODELS := [
 ]
 const REPORT := "res://.summer/local/model_report.txt"
 
+## What to dump, and where to; a scene can override both (tools/inspect_alpine.tscn does).
+@export var models: PackedStringArray = PackedStringArray(MODELS)
+@export var report := REPORT
+
 var _lines: Array[String] = []
 
 
 func _ready() -> void:
-	for path in MODELS:
+	for path in models:
 		_lines.append("=== %s" % path.get_file())
 		var packed := load(path) as PackedScene
 		if packed == null:
@@ -35,11 +39,11 @@ func _ready() -> void:
 		remove_child(node)
 		node.queue_free()
 		_lines.append("")
-	DirAccess.make_dir_recursive_absolute(REPORT.get_base_dir())
-	var f := FileAccess.open(REPORT, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(report.get_base_dir())
+	var f := FileAccess.open(report, FileAccess.WRITE)
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
-	print("[Inspect] wrote %s" % REPORT)
+	print("[Inspect] wrote %s" % report)
 	get_tree().quit()
 
 

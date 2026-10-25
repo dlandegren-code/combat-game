@@ -22,6 +22,8 @@ extends Node3D
 const LayoutScript := preload("res://scripts/dungeon_layout.gd")
 const GeneratorScript := preload("res://scripts/dungeon_generator.gd")
 const QuestDefScript := preload("res://scripts/quest_def.gd")
+const WildsGeneratorScript := preload("res://scripts/wilds_generator.gd")
+const WildsDressingScript := preload("res://scripts/wilds_dressing.gd")
 
 ## The dungeon built when there is no quest to read one from: the editor, a dev run of the quest
 ## scene on its own, and the round-trip test. Fixed, so all three see the same place.
@@ -294,6 +296,13 @@ var _kit: Dictionary = {}
 var _occluders: Array = []
 var _roofs: Dictionary = {}
 
+## An outdoor site in the editor and in a run with no contract: a QuestDef.SITES id, or "" for
+## the indoor fallback dungeon. For looking at a biome without going through the quest board.
+@export var preview_site := ""
+
+## The outdoor half of the builder, for an outdoor layout (WildsDressing); null indoors.
+var _wilds: RefCounted = null
+
 ## Somewhere an idle enemy might take itself, and what to look at once it gets there, keyed by
 ## what a body would be doing there. Filled as the room is BUILT, from the same positions the
 ## furniture is placed at, so a spot cannot come to mean a square the furniture has moved off.
@@ -314,10 +323,21 @@ func _build() -> void:
 	layout = _choose_layout()
 	_kit = KITS.get(String(layout.theme), KITS["dungeon"])
 	_rng.seed = layout.quest_seed
+	_wilds = null
+	if layout.outdoor:
+		# Out of doors the kit is for what a camp has in it — chests, casks, crates — and for any
+		# house on the field: the Viking pack's log walls, plank floor and shingled roof, which
+		# read as a woodsman's place where the dungeon's stonework would not. Only a house's own
+		# tiles are floored, roofed and dressed (see _is_built).
+		_kit = KITS["raiders"]
+		_wilds = WildsDressingScript.new(self, layout, _rng)
 	_build_floors()
 	_build_walls()
 	_build_features()
 	_build_idle_corners()
+	if _wilds != null:
+		_wilds.build_world()
+		_occluders.append_array(_wilds.occluders)
 	_build_dressing()
 	# Not in the editor: there is no party there to keep in view, and the editor's own camera
 	# would have the walls ghosting as it moves.
@@ -344,6 +364,8 @@ func _choose_layout() -> RefCounted:
 	var tier := 1
 	var budget: int = QuestDefScript.ENEMY_BUDGET_BASE
 	var theme := "dungeon"
+	var site := preview_site if preview_site != "" else QuestDefScript.INDOOR
+	var site_layout := "scatter"
 	if not Engine.is_editor_hint():
 		var gs := get_node_or_null("/root/GameState")
 		var q = gs.current_quest if gs != null else null
@@ -352,6 +374,10 @@ func _choose_layout() -> RefCounted:
 			tier = q.tier
 			budget = q.enemy_budget
 			theme = q.theme
+			site = q.site
+			site_layout = q.site_layout
+	if site != QuestDefScript.INDOOR:
+		return WildsGeneratorScript.generate(quest_seed, tier, budget, theme, site, site_layout)
 	return GeneratorScript.generate(quest_seed, tier, budget, theme)
 
 
@@ -480,7 +506,7 @@ func _build_floors() -> void:
 		_place_tile(quarter, c.x - TILE, c.z + TILE, 90.0)
 
 	for t in layout.tiles:
-		if circled.has(t):
+		if circled.has(t) or not _is_built(t):
 			continue
 		var region: Dictionary = layout.regions[layout.tiles[t]]
 		var rect: Rect2i = region["rect"]
@@ -510,11 +536,36 @@ func _build_walls() -> void:
 			done[key] = true
 			if layout.tiles.has(n) and layout.tiles[n] == layout.tiles[t]:
 				continue
+			# Out of doors only a building has walls: an edge between two zones of open ground,
+			# or between the ground and the rim, is left open (the rim is out of bounds anyway).
+			if layout.outdoor and not (_indoor(t) or _indoor(n)):
+				continue
 			if doorways.has(key):
 				_build_doorway(doorways[key])
 				continue
 			var at := _edge_module(t, dir)
 			_place_wall(_k("wall"), at.x, at.z, at.y)
+
+
+func _is_built(t: Vector2i) -> bool:
+	## Whether a tile gets the kit's floor, roof and dressing: every tile of a dungeon, and only a
+	## house's tiles out of doors — the open ground is WildsDressing's.
+	return not layout.outdoor or _indoor(t)
+
+
+func _built_rooms() -> Array:
+	var out: Array = []
+	for r in layout.rooms():
+		if not layout.outdoor or r.get("indoor", false):
+			out.append(r)
+	return out
+
+
+func _indoor(t: Vector2i) -> bool:
+	## Whether a tile is inside a building on an outdoor site.
+	if not layout.tiles.has(t):
+		return false
+	return bool(layout.regions[layout.tiles[t]].get("indoor", false))
 
 
 func _edge_module(t: Vector2i, dir: Vector2i) -> Vector3:
@@ -633,6 +684,8 @@ func _build_features() -> void:
 		var at: Vector3 = f["at"]
 		var n: Vector3 = f["normal"]
 		var room: int = f["room"]
+		if _wilds != null and _wilds.build_cover(f):
+			continue
 		match String(f["type"]):
 			"throne":
 				_build_throne(at, n, room, f["squares"])
@@ -644,6 +697,9 @@ func _build_features() -> void:
 				if _kit.has("banner_cloth"):
 					_place_prop(_kit["banner_cloth"], at.x, at.z, yaw, false, _k("banner_y"), true,
 						bs / SCALE, _kit["banner_material"])
+			"campfire":
+				if _wilds != null:
+					_wilds.build_campfire(at, KITS["raiders"]["vessel"], KITS["raiders"]["material"])
 			"vessel":
 				# On a grid crossing: blocks diagonal cuts through it (the collider) but does NOT
 				# reserve a cell, so the four squares around it stay walkable.
@@ -960,7 +1016,7 @@ func _build_dressing() -> void:
 		var ps: float = _kit.get("pelt_scale", 1.0)
 		# A fur in every free corner — that is where the raiders lie down (see "corner") — and
 		# a big one laid before the high seat.
-		for r in layout.rooms():
+		for r in _built_rooms():
 			for sq in r.get("corners", []):
 				_place_prop(pelts[_rng.randi() % pelts.size()], sq.x, sq.z, _rng.randf_range(0.0, 360.0),
 					false, FLOOR_Y + 0.02, false, ps / SCALE)
@@ -974,7 +1030,7 @@ func _build_dressing() -> void:
 	if _kit.has("roof"):
 		_build_roof()
 	if _kit.get("room_light", false):
-		for r in layout.rooms():
+		for r in _built_rooms():
 			var rect: Rect2i = r["rect"]
 			var light := OmniLight3D.new()
 			light.name = "RoomLight"
@@ -998,6 +1054,8 @@ func _build_roof() -> void:
 	var roof_mesh: Mesh = load(_kit["roof"])
 	var roof_mat: Material = load(_kit.get("roof_material", _k("material")))
 	for t in layout.tiles:
+		if not _is_built(t):
+			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = roof_mesh
 		mi.material_override = roof_mat
@@ -1017,7 +1075,7 @@ func _build_roof() -> void:
 	var bs: float = _kit["beam_scale"]
 	var beam_len: float = beam.get_aabb().size.z
 	var beam_y: float = top - beam.get_aabb().end.y * bs
-	for r in layout.rooms():
+	for r in _built_rooms():
 		var rect: Rect2i = r["rect"]
 		# Across the short way, one at every tile line along the long way.
 		var along_x: bool = rect.size.x >= rect.size.y
@@ -1054,7 +1112,7 @@ func _build_torches() -> void:
 	var count := 0
 	for t in layout.tiles:
 		var region: Dictionary = layout.regions[layout.tiles[t]]
-		if region["kind"] != "room":
+		if region["kind"] != "room" or not _is_built(t):
 			continue
 		for dir in DIRS:
 			var n: Vector2i = t + dir
