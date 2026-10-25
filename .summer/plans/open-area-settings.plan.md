@@ -88,6 +88,12 @@ Kit model names prefixed "A:" are Alpine. Dev tools: tools/preview_alpine*.tscn,
 tools/inspect_alpine.tscn, tools/probe_alpine_pine.tscn, tools/capture_winter.tscn,
 tools/capture_deepwood.tscn.
 
+Ground (2026-10-25): each kit's "ground_layers" drives assets/shaders/ground_blend.gdshader:
+a base texture plus up to three overlays laid in noise patches seeded off the quest (Meadow
+terrain textures in assets/Synty/PolygonMeadow/Textures/Terrain, Alpine pine/snow grounds).
+Clutter entries take an optional 4th number, the most of that item in one clump; clutter also
+runs along the inside of the tree line.
+
 ## Biomes
 
 | biome    | pack            | rim                      | inside                          | weather          |

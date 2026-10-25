@@ -32,6 +32,11 @@ const PEAKS_FAR := 110.0
 
 ## What a biome looks like. Models are meadow-pack names as SyntyModel.meadow takes them, each
 ## [name, min scale, max scale]. "cover" is keyed by the layout's feature types.
+## Where the ground textures live (WildsDressing.KITS[...]["ground_layers"]).
+const MT := "res://assets/Synty/PolygonMeadow/Textures/Terrain/"
+const A := "res://assets/Synty/PolygonAlpine/Textures/"
+const GROUND_SHADER := "res://assets/shaders/ground_blend.gdshader"
+
 const BIRCHES := [["SM_Env_Tree_Birch_01", 0.75, 0.95], ["SM_Env_Tree_Birch_02", 0.75, 0.95],
 	["SM_Env_Tree_Birch_03", 1.0, 1.25]]
 const KITS := {
@@ -58,10 +63,20 @@ const KITS := {
 		"horizon": [["SM_Env_Tree_Meadow_01", 1.0, 1.5], ["SM_Env_Tree_Birch_01", 1.1, 1.5],
 			["SM_Env_Tree_Meadow_02", 1.2, 1.6]],
 		"horizon_count": 90,
-		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.7, 1.2], ["SM_Env_Grass_Med_Clump_02", 0.7, 1.2],
-			["SM_Env_Grass_Med_Clump_03", 0.7, 1.2], ["SM_Env_Flowers_Flat_01", 0.8, 1.2],
-			["SM_Env_Ground_Cover_01", 0.8, 1.3], ["SM_Env_Ground_Cover_02", 0.8, 1.3]],
-		"clutter_per_tile": 2,
+		"ground_layers": {
+			"base": MT + "Grass_Texture_02.png", "base_tiling": 6.0,
+			"layers": [[MT + "Grass_Leaves_Texture_01.png", 6.0, 0.35, 12.0],
+				[MT + "Moss_Texture_01.png", 5.0, 0.2, 8.0],
+				[MT + "Dirt_Cracked_Leaves_Texture_01.png", 6.0, 0.14, 10.0]],
+		},
+		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.7, 1.2, 3], ["SM_Env_Grass_Med_Clump_02", 0.7, 1.2, 3],
+			["SM_Env_Grass_Med_Clump_03", 0.7, 1.2, 2], ["A:SM_Env_Grass_01", 0.7, 1.1, 4],
+			["SM_Env_Flowers_Flat_01", 0.8, 1.2, 2], ["SM_Env_Flowers_Flat_02", 0.8, 1.2, 2],
+			["SM_Env_Ground_Cover_01", 0.8, 1.3], ["SM_Env_Ground_Cover_02", 0.8, 1.3],
+			["A:SM_Env_Rock_Small_03", 0.35, 0.55, 3], ["A:SM_Env_Rock_Small_01", 0.25, 0.4, 2],
+			["A:SM_Env_Rock_Pebbles_01", 1.5, 2.5], ["A:SM_Env_Branch_02", 0.7, 1.0],
+			["A:SM_Env_Branch_04", 0.8, 1.1], ["SM_Prop_Mushroom_Group_02", 2.0, 3.0, 2]],
+		"clutter_per_tile": 4,
 		"leaves": true,
 	},
 	# Grassland under a wide sky, hemmed in by rock: outcrops and scree where the woods have a
@@ -87,10 +102,19 @@ const KITS := {
 		"horizon": [["SM_Env_Background_Hill_01", 1.5, 3.0], ["SM_Env_Background_Hill_01", 2.0, 3.5],
 			["SM_Env_Tree_Meadow_01", 0.8, 1.2]],
 		"horizon_count": 60,
-		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.8, 1.3], ["SM_Env_Grass_Med_Clump_02", 0.8, 1.3],
-			["SM_Env_Grass_Med_Clump_03", 0.8, 1.3], ["SM_Env_Flowers_Flat_01", 0.8, 1.2],
-			["SM_Env_Flowers_Flat_02", 0.8, 1.2], ["SM_Env_Flowers_Flat_03", 0.8, 1.2]],
-		"clutter_per_tile": 3,
+		"ground_layers": {
+			"base": MT + "Grass_Texture_01.png", "base_tiling": 6.0,
+			"layers": [[MT + "Grass_Flowers_Texture_01.png", 5.0, 0.22, 11.0],
+				[MT + "Grass_Pebbles_Texture_01.png", 6.0, 0.28, 9.0],
+				[MT + "Dirt_Cracked_Pebbles_Texture_01.png", 6.0, 0.12, 13.0]],
+		},
+		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.8, 1.3, 3], ["SM_Env_Grass_Med_Clump_02", 0.8, 1.3, 3],
+			["SM_Env_Grass_Med_Clump_03", 0.8, 1.3, 2], ["A:SM_Env_Grass_01", 0.8, 1.2, 4],
+			["SM_Env_Flowers_Flat_01", 0.8, 1.2, 3], ["SM_Env_Flowers_Flat_02", 0.8, 1.2, 3],
+			["SM_Env_Flowers_Flat_03", 0.8, 1.2, 3], ["A:SM_Env_Flowers_01", 0.8, 1.1, 4],
+			["A:SM_Env_Rock_Small_02", 0.3, 0.5, 2], ["A:SM_Env_Rock_Small_03", 0.35, 0.55, 3],
+			["A:SM_Env_Rock_Pebbles_01", 1.5, 2.5], ["A:SM_Env_Rock_Pebbles_02", 1.5, 2.5]],
+		"clutter_per_tile": 4,
 		"leaves": false,
 	},
 	# Deep winter under a low grey sky: snow-laden pines, rock with snow on it, cliffs and pines
@@ -123,9 +147,17 @@ const KITS := {
 		"peaks": [["A:SM_Env_MountainRange_01", 4.0, 6.0], ["A:SM_Env_MountainRange_02", 4.0, 6.0],
 			["A:SM_Env_MountainRange_03", 5.0, 7.0]],
 		"peaks_count": 14,
-		"clutter": [["A:SM_Env_Snow_Mound_03", 0.6, 1.0], ["A:SM_Env_Snow_Mound_04", 0.6, 1.0],
-			["A:SM_Env_Branch_01", 0.8, 1.1], ["A:SM_Env_Branch_02", 0.8, 1.1]],
-		"clutter_per_tile": 1,
+		"ground_layers": {
+			"base": A + "Snow_01.png", "base_tiling": 8.0,
+			"layers": [[A + "Snow_02.png", 8.0, 0.4, 16.0],
+				[MT + "Mud_Gravel_Texture_01.png", 5.0, 0.12, 7.0],
+				[MT + "Rock_Rough_Texture_01.png", 6.0, 0.1, 10.0]],
+		},
+		"clutter": [["A:SM_Env_Snow_Mound_03", 0.6, 1.0, 2], ["A:SM_Env_Snow_Mound_04", 0.4, 0.7],
+			["A:SM_Env_Branch_01", 0.8, 1.1], ["A:SM_Env_Branch_02", 0.8, 1.1],
+			["A:SM_Env_Rock_Small_02", 0.3, 0.5, 3], ["A:SM_Env_Rock_Small_03", 0.35, 0.55, 3],
+			["A:SM_Env_Rock_Pebbles_02", 1.5, 2.5]],
+		"clutter_per_tile": 2,
 		"leaves": false,
 		"precipitation": "snow",
 	},
@@ -157,10 +189,20 @@ const KITS := {
 		"horizon": [["A:SM_Env_Pine_01", 1.0, 1.3], ["A:SM_Env_Pine_04", 1.2, 1.5],
 			["A:SM_Env_Background_Trees_01", 1.0, 1.3]],
 		"horizon_count": 110,
-		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.7, 1.1], ["SM_Env_Ground_Cover_01", 0.8, 1.3],
-			["SM_Env_Ground_Cover_02", 0.8, 1.3], ["A:SM_Env_Branch_03", 0.8, 1.1],
-			["SM_Prop_Mushroom_Group_02", 3.0, 5.0]],
-		"clutter_per_tile": 2,
+		"ground_layers": {
+			"base": A + "Synty_Alpine_Ground_Pine_basecolor.png", "base_tiling": 8.0,
+			"layers": [[MT + "Moss_Texture_01.png", 5.0, 0.3, 10.0],
+				[MT + "Mud_Debris_Texture_01.png", 6.0, 0.25, 8.0],
+				[MT + "Grass_Texture_02.png", 6.0, 0.2, 14.0]],
+			"tint": Color(0.85, 0.9, 0.85),
+		},
+		"clutter": [["SM_Env_Grass_Med_Clump_01", 0.7, 1.1, 2], ["A:SM_Env_Grass_01", 0.7, 1.0, 3],
+			["SM_Env_Ground_Cover_01", 0.8, 1.3], ["SM_Env_Ground_Cover_02", 0.8, 1.3],
+			["A:SM_Env_Branch_01", 0.8, 1.1], ["A:SM_Env_Branch_03", 0.8, 1.1],
+			["A:SM_Env_Branch_04", 0.8, 1.1], ["A:SM_Env_Rock_Small_01", 0.25, 0.4, 2],
+			["A:SM_Env_Rock_Pebbles_02", 1.5, 2.5], ["A:SM_Env_Bush_Flower_01", 0.4, 0.6, 2],
+			["SM_Prop_Mushroom_Group_02", 2.0, 3.2, 3], ["SM_Prop_Mushroom_Group_03", 1.8, 2.8, 2]],
+		"clutter_per_tile": 4,
 		"leaves": false,
 		"precipitation": "rain",
 	},
@@ -306,13 +348,53 @@ func _build_ground() -> void:
 	var reach := HORIZON_FAR * 2.0 + 40.0
 	plane.size = b.size + Vector2(reach, reach)
 	ground.mesh = plane
-	var soil := StandardMaterial3D.new()
-	soil.albedo_color = kit["ground"]
-	soil.roughness = 0.95
-	soil.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	ground.material_override = soil
+	ground.material_override = _ground_material()
 	ground.position = Vector3(b.get_center().x, -0.01, b.get_center().y)
 	room.add_child(ground)
+
+
+func _ground_material() -> Material:
+	## The kit's textured ground (ground_blend.gdshader): a base and up to three overlays in
+	## noise patches. The noise is seeded off the quest, so every site lays its patches out
+	## differently. A kit with no "ground_layers" gets its flat "ground" colour.
+	if not kit.has("ground_layers"):
+		var soil := StandardMaterial3D.new()
+		soil.albedo_color = kit["ground"]
+		soil.roughness = 0.95
+		soil.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		return soil
+	var g: Dictionary = kit["ground_layers"]
+	var m := ShaderMaterial.new()
+	m.shader = load(GROUND_SHADER)
+	m.set_shader_parameter("base_tex", load(String(g["base"])))
+	m.set_shader_parameter("base_tiling", float(g.get("base_tiling", 6.0)))
+	var tiling := Vector3(6, 6, 6)
+	var cover := Vector3(-1, -1, -1)
+	var patch := Vector3(10, 10, 10)
+	var layers: Array = g.get("layers", [])
+	for i in range(mini(3, layers.size())):
+		var l: Array = layers[i]
+		m.set_shader_parameter("layer%d_tex" % (i + 1), load(String(l[0])))
+		tiling[i] = float(l[1])
+		cover[i] = float(l[2])
+		patch[i] = float(l[3])
+	m.set_shader_parameter("layer_tiling", tiling)
+	m.set_shader_parameter("layer_cover", cover)
+	m.set_shader_parameter("layer_patch", patch)
+	m.set_shader_parameter("tint", g.get("tint", Color.WHITE))
+	var noise := FastNoiseLite.new()
+	noise.seed = layout.quest_seed
+	noise.frequency = 0.012
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.generate_mipmaps = true
+	tex.normalize = true
+	tex.noise = noise
+	m.set_shader_parameter("noise_tex", tex)
+	return m
 
 
 func _rim_tiles() -> Dictionary:
@@ -471,18 +553,42 @@ func _build_precipitation() -> void:
 
 
 func _build_clutter() -> void:
-	## Grass and flowers over the field. Below knee height, so it hides nothing a rule cares about.
+	## Grass tufts, flowers, stones, pebbles, twigs over the field — and along the inside of the
+	## tree line, so the field does not stop at a hard edge. Below knee height, so it hides nothing
+	## a rule cares about.
+	##
+	## In CLUMPS: a clutter entry's optional 4th number is how many of it may stand together, and
+	## each clump draws between one and that many round a point. A tuft of three grasses with a
+	## stone beside it reads as ground; the same five things salted evenly reads as a pattern.
 	var per: int = kit["clutter_per_tile"]
-	var keys: Array = layout.tiles.keys()
-	keys.sort()
-	for t in keys:
+	var tiles: Array = layout.tiles.keys()
+	tiles.sort()
+	var rim := _rim_tiles()
+	var edge: Array = []
+	for t in rim:
+		if rim[t] == 1:
+			edge.append(t)
+	edge.sort()
+	for t in tiles:
 		for i in range(per):
-			var node := _model(kit["clutter"], 0)
-			if node == null:
-				continue
-			node.position = _in_tile(t, 0.2)
-			_no_shadow(node)
-			room.add_child(node)
+			_clutter_clump(_in_tile(t, 0.3))
+	for t in edge:
+		for i in range(maxi(1, per / 2)):
+			_clutter_clump(_in_tile(t, 0.3))
+
+
+func _clutter_clump(at: Vector3) -> void:
+	var choices: Array = kit["clutter"]
+	var pick: Array = choices[rng.randi() % choices.size()]
+	var most: int = int(pick[3]) if pick.size() > 3 else 1
+	for k in range(rng.randi_range(1, most)):
+		var node := _model([pick], 0)
+		if node == null:
+			continue
+		var spread := 0.0 if k == 0 else 0.8
+		node.position = at + Vector3(rng.randf_range(-spread, spread), 0.0, rng.randf_range(-spread, spread))
+		_no_shadow(node)
+		room.add_child(node)
 
 
 func _build_ambience() -> void:
