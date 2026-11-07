@@ -19,6 +19,7 @@ const ColumnScript := preload("res://scripts/column_obstacle.gd")
 const LayoutScript := preload("res://scripts/dungeon_layout.gd")
 
 const TILE := 4.0
+const LAYER_GROUND := 1
 const LAYER_OBSTACLE := 4
 
 ## How many tiles deep the packed tree line runs outside the field, and how far beyond it the
@@ -351,6 +352,21 @@ func _build_ground() -> void:
 	ground.material_override = _ground_material()
 	ground.position = Vector3(b.get_center().x, -0.01, b.get_center().y)
 	room.add_child(ground)
+	# Something for the click-to-move ray to hit. Indoors every floor tile brings its own
+	# collider; out here the plane above is only a picture, and the scene's own Ground box is
+	# 30 units square — smaller than any field, so the party's end of it took no clicks at all.
+	# The field's extent is enough: past it is out of bounds anyway (_is_in_arena).
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "WildGroundBody"
+	floor_body.collision_layer = LAYER_GROUND
+	floor_body.collision_mask = 0
+	floor_body.position = Vector3(b.get_center().x, 0.0, b.get_center().y)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(b.size.x, 0.2, b.size.y)
+	cs.shape = box
+	floor_body.add_child(cs)
+	room.add_child(floor_body)
 
 
 func _ground_material() -> Material:
