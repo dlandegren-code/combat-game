@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://b4kpeajsjm7py"]
 
-[ext_resource type="ArrayMesh" uid="uid://7i1glfgkkrfd" path="res://Assets/PolygonDungeon/Models/SM_Env_Brick_Rubble_04.res" id="1_s177d"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_txino"]
+[ext_resource type="ArrayMesh" uid="uid://7i1glfgkkrfd" path="res://assets/PolygonDungeon/Models/SM_Env_Brick_Rubble_04.res" id="1_s177d"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_txino"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_acway"]
 size = Vector3(1.00939, 0.462128, 0.530889)

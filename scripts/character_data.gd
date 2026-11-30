@@ -189,7 +189,12 @@ func restore_into(c: Node) -> void:
 		c.hp = clampi(hp, 1, c.max_hp)
 	if mana != VITALS_FULL:
 		c.mana = clampi(mana, 0, c.max_mana)
-	if ammo != VITALS_FULL and c.max_ammo > 0:
+	# Arrows in a worn quiver are the quiver's own count (ammo_amount, saved with the item), and
+	# slinging it in _restore_inventory has already set c.ammo from it. The stored number is
+	# only for a body with arrows and no quiver; writing it over a quiver would empty one bought
+	# or swapped in town since the last quest (Combatant.ammo writes straight back into it).
+	var quiver = c.inventory.get("back") if c.get("inventory") != null else null
+	if ammo != VITALS_FULL and c.max_ammo > 0 and quiver == null:
 		c.ammo = clampi(ammo, 0, c.max_ammo)
 	# One call refreshes the nameplate, the bar over the head, the portraits AND the equipment
 	# sockets, so the hero is holding what the data says they hold.

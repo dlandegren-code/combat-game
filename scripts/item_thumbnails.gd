@@ -49,7 +49,7 @@ const TURN_PITCH := 16.0
 
 ## Synty .res meshes ship without a resolved material and render untextured white. The same
 ## atlas ground_item.gd assigns for the same reason.
-const SYNTY_MAT := "res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
+const SYNTY_MAT := "res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
 
 const COLOR_KEY := Color(0.5, 0.55, 0.62)
 const COLOR_FILL := Color(1.05, 1.02, 0.98)

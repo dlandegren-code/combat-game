@@ -28,6 +28,8 @@ const StanceCat := preload("res://scripts/stance.gd")
 const HOTBAR_SLOTS := 11
 ## Ability index meaning "nothing assigned".
 const EMPTY := -1
+## Popup id for "Clear slot" — any non-negative id past every ability index; mapped to EMPTY.
+const CLEAR_SLOT_ID := 9999
 
 const CELL := 52.0        ## hotbar cell, pixels square
 const CELL_BIG := 58.0    ## sheet / inventory / stance cells
@@ -266,7 +268,8 @@ func ability_in_slot(slot_index: int) -> int:
 	var assigned: Array = _assignments.get(_active, [])
 	if slot_index < 0 or slot_index >= assigned.size():
 		return EMPTY
-	return assigned[slot_index]
+	var idx: int = assigned[slot_index]
+	return idx if idx >= 0 and idx < _active.abilities.size() else EMPTY
 
 
 func _on_hotbar_pressed(slot_index: int) -> void:
@@ -276,7 +279,7 @@ func _on_hotbar_pressed(slot_index: int) -> void:
 	if slot_index >= assigned.size():
 		return
 	var idx: int = assigned[slot_index]
-	if idx == EMPTY:
+	if idx < 0 or idx >= _active.abilities.size():
 		# An empty cell is an invitation to fill it, so a left click opens the picker too
 		# rather than doing nothing and leaving the player to discover right-click.
 		_open_assign_popup(slot_index)
@@ -348,7 +351,9 @@ func _open_assign_popup(slot_index: int) -> void:
 		var ability = _active.abilities[i]
 		_assign_popup.add_item("%s   (%d TU)" % [ability.display_name, ability.get_cost(_active)], i)
 	_assign_popup.add_separator()
-	_assign_popup.add_item("Clear slot", EMPTY)
+	# Not EMPTY (-1) as the id: PopupMenu.add_item treats -1 as "use the item's index", so the
+	# entry reported abilities.size()+1 and the cell stored an ability that does not exist.
+	_assign_popup.add_item("Clear slot", CLEAR_SLOT_ID)
 	_popup_above(_assign_popup, _hotbar[slot_index])
 
 
@@ -358,6 +363,8 @@ func _on_assign_chosen(id: int) -> void:
 	var assigned: Array = _assignments.get(_active, [])
 	if _assign_target >= assigned.size():
 		return
+	if id == CLEAR_SLOT_ID or id < 0 or id >= _active.abilities.size():
+		id = EMPTY
 	# Keep the bar a set: putting an ability on a new slot clears it off its old one, so the
 	# same action can never occupy two cells.
 	if id != EMPTY:

@@ -1,9 +1,9 @@
 [gd_scene load_steps=9 format=3 uid="uid://baraoh1qq442k"]
 
-[ext_resource type="ArrayMesh" uid="uid://dyvvi5nmh62ig" path="res://Assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_01.res" id="1_guqc4"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_q4f3m"]
-[ext_resource type="ArrayMesh" uid="uid://jcdutqwr2aia" path="res://Assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_Door_L.res" id="3_q4f3m"]
-[ext_resource type="ArrayMesh" uid="uid://cwdjkxgsvmxxu" path="res://Assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_Door_R.res" id="4_cyymg"]
+[ext_resource type="ArrayMesh" uid="uid://dyvvi5nmh62ig" path="res://assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_01.res" id="1_guqc4"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_q4f3m"]
+[ext_resource type="ArrayMesh" uid="uid://jcdutqwr2aia" path="res://assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_Door_L.res" id="3_q4f3m"]
+[ext_resource type="ArrayMesh" uid="uid://cwdjkxgsvmxxu" path="res://assets/PolygonDungeon/Models/SM_Prop_Toture_IronMaiden_Door_R.res" id="4_cyymg"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_7xmf7"]
 points = PackedVector3Array(-0.946702, 0.154189, -0.657121, -0.946702, -0.0220326, 0.267961, -0.902559, 0.110128, 0.664832, -0.638074, 0.198293, 0.0475928, 0.178938, 0.187165, -0.392368, 0.859812, 0.154189, -0.657121, -0.638074, -0.0220326, -0.657121, -0.852667, 0.0286277, -0.591515, -0.902559, -0.0220326, 0.664832, 0.903955, 0.110128, 0.664832, 0.55137, 0.198293, 0.0475928, 0.814186, 0.0286277, -0.591515, 0.63947, -0.0220326, -0.657121, 0.903955, 0.154189, -0.260639, 0.948098, -0.0220326, -0.0401406, 0.903955, -0.0220326, 0.620577)

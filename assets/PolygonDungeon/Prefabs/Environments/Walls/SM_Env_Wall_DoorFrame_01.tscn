@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://b52ky577qsswd"]
 
-[ext_resource type="ArrayMesh" uid="uid://ddfr3f6bidnf5" path="res://Assets/PolygonDungeon/Models/SM_Env_Wall_DoorFrame_01.res" id="1_lp01d"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_bill3"]
+[ext_resource type="ArrayMesh" uid="uid://ddfr3f6bidnf5" path="res://assets/PolygonDungeon/Models/SM_Env_Wall_DoorFrame_01.res" id="1_lp01d"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_bill3"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_e35v6"]
 points = PackedVector3Array(3.27702, 1.78849, 0.257998, 3.38217, 2.13822, 0.27067, 3.29996, 2.11247, 0.18945, 3.3375, 2.08283, -0.146591, 3.31126, 0.0582457, -0.114871, 3.31109, 0.108937, 0.253134, 4.96573, 2.12064, 0.241525, 5.02829, 2.11901, -0.115648, 5.01925, 1.20329, 0.270997, 4.92176, 1.02526, -0.145773, 3.33785, 0.225241, -0.146509, 4.97198, 0.0858397, -0.139846, 5.04393, 0.0500697, -0.0394553, 4.99927, 0.0962641, 0.253134, 5.03698, 1.0363, -0.124845, 5.05245, 0.844573, -0.115362)

@@ -31,11 +31,11 @@ const RISE := 1.8
 ## Five, not eight: enough to read as a circle from any angle, few enough that each one is a
 ## distinct shape rather than a green smear.
 const RUNE_MESHES := [
-	"res://Assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_01.res",
-	"res://Assets/PolygonDungeon/Models/SM_Env_Rune_Square_01.res",
-	"res://Assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_03.res",
-	"res://Assets/PolygonDungeon/Models/SM_Env_Rune_Square_04.res",
-	"res://Assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_05.res",
+	"res://assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_01.res",
+	"res://assets/PolygonDungeon/Models/SM_Env_Rune_Square_01.res",
+	"res://assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_03.res",
+	"res://assets/PolygonDungeon/Models/SM_Env_Rune_Square_04.res",
+	"res://assets/PolygonDungeon/Models/SM_Env_Rune_Rounded_05.res",
 ]
 const RUNE_RADIUS := 0.85
 const RUNE_SCALE := 0.30

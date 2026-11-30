@@ -517,9 +517,9 @@ const DEBUG_GUARD := false
 const SWORD_MODEL_PATH := "res://assets/models/kenney/mini-arena/weapon-sword.glb"
 const BOW_MODEL_PATH := "res://assets/weapons/bow.fbx"
 const SHIELD_MODEL_PATH := "res://assets/weapons/Shield_1.obj"
-const HAMMER_MODEL_PATH := "res://Assets/PolygonDungeon/Models/SM_Wep_Hammer_Small_01.res"
-const AXE_MODEL_PATH := "res://Assets/PolygonDungeon/Models/SM_Wep_Goblin_Axe_Large_01.res"
-const SYNTY_MATERIAL_PATH := "res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
+const HAMMER_MODEL_PATH := "res://assets/PolygonDungeon/Models/SM_Wep_Hammer_Small_01.res"
+const AXE_MODEL_PATH := "res://assets/PolygonDungeon/Models/SM_Wep_Goblin_Axe_Large_01.res"
+const SYNTY_MATERIAL_PATH := "res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
 
 
 func _ready() -> void:
@@ -1761,11 +1761,13 @@ func _find_approach_path(goal_tile: Vector3, max_steps: int) -> Array:
 			var k: String = _tile_key(nxt)
 			if visited.has(k):
 				continue
-			visited[k] = true
 			# NOT doors_openable: this one is a real move, and a shut door is a wall to it. The
 			# field above already points us at the door; this walks us up to it.
 			if _is_tile_occupied_by_others(nxt, self) or not _step_open(cur, nxt, false):
 				continue
+			# Marked only once actually reached, as _find_path does: a step refused from THIS
+			# side (a cut corner, a wall edge) must not stop the tile being reached the legal way.
+			visited[k] = true
 			var new_path: Array = path.duplicate()
 			new_path.append(nxt)
 			queue.append(new_path)
@@ -1880,6 +1882,13 @@ func _clip_at_guard(path: Array) -> Array:
 		print("[guard] %s: %d-step route, no guarded tile on it (hostile guardians active: %d)" % [
 			character_name, path.size() - 1, active])
 	return path
+
+
+func halt_move() -> void:
+	## Stop a routed walk at the square currently being stepped onto. The remaining waypoints are
+	## dropped; the body still finishes its current step, so it ends on a grid square and the
+	## normal completion hook (_on_move_complete) still runs exactly once.
+	_move_path = []
 
 
 func _follow_path(path: Array) -> void:
@@ -2193,6 +2202,10 @@ func _calculate_damage(raw: int, damage_type: int = DamageType.PHYSICAL) -> int:
 
 
 func _apply_impact_damage(amount: int) -> void:
+	# A body already down takes no more from a wall or a shoved friend — without this the same
+	# corpse could reach _die() twice (second death cry, second on_character_died).
+	if not is_alive:
+		return
 	var effective: int = _calculate_damage(amount)
 	if effective <= 0:
 		return
@@ -2215,7 +2228,8 @@ func _apply_impact_damage(amount: int) -> void:
 
 
 func _apply_push(push_dir: Vector3, force: int) -> void:
-	if force <= 0:
+	# Dead weight is not chain-pushed: a blocker killed by the impact stays where it fell.
+	if force <= 0 or not is_alive:
 		return
 	# Snap the push to one of the 8 grid directions. Both axes fire for a diagonal
 	# shove, so an enemy shoved from a diagonal square is knocked back diagonally
@@ -2302,6 +2316,11 @@ func _animate_push_slide(from_tile: Vector3, to_tile: Vector3, tiles: int) -> vo
 	if ap:
 		var clips := ["crouch", "fall", "jump", "walk"]
 		while tween.is_valid() and tween.is_running():
+			# Killed by the impact that ended this slide: the "die" clip is playing and _die()
+			# is waiting on it to finish. Tumbling over it would leave the corpse walking in
+			# place for ever and _die() never reporting in. The body still slides, just limp.
+			if not is_alive:
+				break
 			var clip: String = clips[randi() % clips.size()]
 			if ap.has_animation(clip):
 				ap.play(clip)

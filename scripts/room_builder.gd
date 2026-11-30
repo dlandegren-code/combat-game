@@ -29,24 +29,24 @@ const WildsDressingScript := preload("res://scripts/wilds_dressing.gd")
 ## scene on its own, and the round-trip test. Fixed, so all three see the same place.
 const FALLBACK_SEED := 1337
 
-const FLOORS_DIR := "res://Assets/PolygonDungeon/Prefabs/Environments/Floors/"
+const FLOORS_DIR := "res://assets/PolygonDungeon/Prefabs/Environments/Floors/"
 const MAIN_TILES := ["SM_Env_Tiles_01.tscn", "SM_Env_Tiles_02.tscn", "SM_Env_Tiles_03.tscn"]
 const ROOM_CENTER_TILE := "SM_Env_Tiles_05.tscn"
 const CIRCLE_QUARTER := "SM_Env_Tiles_06.tscn"
 
 # Walls (double-sided so facing never matters) + a single doorway piece.
-const WALL_MESH := "res://Assets/PolygonDungeon/Models/SM_Env_Wall_01_DoubleSided.res"
-const DOOR_MESH := "res://Assets/PolygonDungeon/Models/SM_Env_Wall_DoorFrame_01.res"
+const WALL_MESH := "res://assets/PolygonDungeon/Models/SM_Env_Wall_01_DoubleSided.res"
+const DOOR_MESH := "res://assets/PolygonDungeon/Models/SM_Env_Wall_DoorFrame_01.res"
 ## The leaf that hangs in that frame. One of the pack's plain wooden doors; _02 through _05 are
 ## the same size and swap in without touching anything else.
-const DOOR_LEAF_MESH := "res://Assets/PolygonDungeon/Models/SM_Env_Door_02.res"
-const WALL_MAT := "res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
+const DOOR_LEAF_MESH := "res://assets/PolygonDungeon/Models/SM_Env_Door_02.res"
+const WALL_MAT := "res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
 
 # Stone props (same atlas material as the walls). Throne/vessel are solid obstacles;
 # banners are flat wall decor (collision-free).
-const THRONE_MESH := "res://Assets/PolygonDungeon/Models/SM_Env_Stone_Throne_01.res"
-const VESSEL_MESH := "res://Assets/PolygonDungeon/Models/SM_Env_Stone_Vessel_01.res"
-const WALL_BANNER_MESH := "res://Assets/PolygonDungeon/Models/SM_Prop_Wall_Banner_01.res"
+const THRONE_MESH := "res://assets/PolygonDungeon/Models/SM_Env_Stone_Throne_01.res"
+const VESSEL_MESH := "res://assets/PolygonDungeon/Models/SM_Env_Stone_Vessel_01.res"
+const WALL_BANNER_MESH := "res://assets/PolygonDungeon/Models/SM_Prop_Wall_Banner_01.res"
 ## Spare scaling for the throne, on top of SCALE. A throne at bare scale is a dining chair.
 const THRONE_SCALE_MUL := 2.2
 ## How high a banner hangs.
@@ -63,13 +63,13 @@ const PILLAR_VISUAL := preload("res://scenes/pillar_visual.tscn")
 # meshes plus the transform that marries them, and that transform lives in the prefab: the lid
 # is authored with its origin on its own hinge, so placed at a raw offset it renders sticking
 # out the front of the chest. Barrels and crates come through the same door for consistency.
-const CHEST_PREFAB := "res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Chest_01.tscn"
+const CHEST_PREFAB := "res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Chest_01.tscn"
 
 ## The barrels in a stores room, one prefab after another along the wall.
 const BARREL_PREFABS := [
-	"res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_01.tscn",
-	"res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_02.tscn",
-	"res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_03.tscn",
+	"res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_01.tscn",
+	"res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_02.tscn",
+	"res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Barrel_03.tscn",
 ]
 
 ## What comes out of a barrel: drink, and nothing but.
@@ -95,9 +95,9 @@ const BARREL_BOTTLES := 3
 ## searched the way a barrel is (LootContainer._find_lid). One is the pack's open-topped metal
 ## crate, which is the closest the art gets to saying "already unlocked".
 const CRATES := [
-	{"prefab": "res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Wood_01.tscn", "rolls": 2},
-	{"prefab": "res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Metal_Open_01.tscn", "rolls": 1},
-	{"prefab": "res://Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Wood_03.tscn", "rolls": 2},
+	{"prefab": "res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Wood_01.tscn", "rolls": 2},
+	{"prefab": "res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Metal_Open_01.tscn", "rolls": 1},
+	{"prefab": "res://assets/PolygonDungeon/Prefabs/Props/SM_Prop_Crate_Wood_03.tscn", "rolls": 2},
 ]
 
 ## What a crate might have in it. Gear, plus the one exception: a health potion — the only
@@ -150,6 +150,7 @@ const TILE := 5.0 * SCALE          # world units per tile (= 4.0 at 0.8) — Dun
 const FLOOR_Y := 0.0
 
 const LAYER_OBSTACLE := 4          # matches Combatant.LAYER_OBSTACLE (blocks move + LOS)
+const LAYER_GROUND := 1            # matches Combatant.LAYER_GROUND (the click-to-move ray)
 ## Combatant.GRID_SIZE: the play grid. The environment is built on TILE (4.0) and played on
 ## this (2.0), so one wall module spans exactly two squares — which is the whole reason a
 ## doorway needs deciding rather than just leaving a hole.
@@ -515,7 +516,26 @@ func _build_floors() -> void:
 		if region["kind"] == "room" and rect.size.x % 2 == 1 and rect.size.y % 2 == 1 \
 				and t == rect.position + rect.size / 2 and String(_k("floor_centre")) != "":
 			tile = _k("floor_centre")
-		_place_tile(tile, t.x * TILE, t.y * TILE, 0.0)
+		var placed := _place_tile(tile, t.x * TILE, t.y * TILE, 0.0)
+		# The click-to-move ray (Player, mask LAYER_GROUND) needs something to hit. Every
+		# PolygonDungeon floor prefab ships its own box on layer 1; a kit whose floor is a bare
+		# mesh (the raiders' Viking planks) gets one here, covering exactly this tile.
+		if placed != null and placed.find_children("*", "StaticBody3D", true, false).is_empty():
+			_add_ground_body(t)
+
+
+func _add_ground_body(t: Vector2i) -> void:
+	var body := StaticBody3D.new()
+	body.name = "GroundBody_%d_%d" % [t.x, t.y]
+	body.collision_layer = LAYER_GROUND
+	body.collision_mask = 0
+	body.position = Vector3((t.x + 0.5) * TILE, FLOOR_Y - 0.05, (t.y + 0.5) * TILE)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(TILE, 0.1, TILE)
+	cs.shape = box
+	body.add_child(cs)
+	add_child(body)
 
 
 # --- Walls and doorways ----------------------------------------------------
@@ -919,16 +939,17 @@ func _place_prop(mesh_path: String, x: float, z: float, rot_y_deg: float, solid 
 	return mi
 
 
-func _place_tile(prefab_path: String, x: float, z: float, rot_y_deg: float) -> void:
+func _place_tile(prefab_path: String, x: float, z: float, rot_y_deg: float) -> Node3D:
 	var scene: PackedScene = load(prefab_path)
 	if scene == null:
-		return
+		return null
 	var ms: float = _k("module_scale")
 	var tile: Node3D = scene.instantiate()
 	tile.position = Vector3(x, FLOOR_Y, z)
 	tile.rotation_degrees = Vector3(0, rot_y_deg, 0)
 	tile.scale = Vector3(ms, ms, ms)
 	add_child(tile)
+	return tile
 
 
 func _random_main_tile() -> String:

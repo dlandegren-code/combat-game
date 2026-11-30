@@ -43,12 +43,12 @@ const OUT_DIR := "res://assets/models/synty_armor/"
 ## imports as a scene), which atlas paints them, and -- the one that actually bites -- how the
 ## rig names its bones. Dungeon uses Godot naming, Rivals uses Unreal's.
 const DUNGEON := {
-	"dir": "res://Assets/PolygonDungeon/Models/Characters/IndividualCharacters/",
+	"dir": "res://assets/PolygonDungeon/Models/Characters/IndividualCharacters/",
 	"fbx": false,
 	# The characters' own material. Same texture as the prop atlas but without its emission pass,
 	# which would make a breastplate glow.
-	"mat": "res://Assets/PolygonDungeon/Materials/Dungeons_Material_Characters_01_mat.tres",
-	"atlas": "res://Assets/PolygonDungeon/Textures/Dungeons_Texture_01.png",
+	"mat": "res://assets/PolygonDungeon/Materials/Dungeons_Material_Characters_01_mat.tres",
+	"atlas": "res://assets/PolygonDungeon/Textures/Dungeons_Texture_01.png",
 }
 const RIVALS := {
 	"dir": "res://assets/models/synty_rivals/",

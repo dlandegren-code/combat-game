@@ -432,10 +432,28 @@ func _wake_watchers() -> void:
 
 func _begin_combat() -> void:
 	for c in combatants:
-		if is_instance_valid(c) and c.has_method("disable_turn") and _is_engaged(c):
+		if not is_instance_valid(c) or not _is_engaged(c):
+			continue
+		# An alarm raised on an idle pulse can land mid-walk — a hero halfway across a long
+		# exploration click, a goblin halfway through an amble. Everybody stops at the square
+		# they are stepping onto; the order does not start until they are all standing still.
+		if c.get("is_moving") == true and c.has_method("halt_move"):
+			c.halt_move()
+		if c.has_method("disable_turn"):
 			c.disable_turn()
 	current_combatant = null
 	_start_combat()
+
+
+## Longest the fight waits for halted walkers to reach their square before starting anyway.
+const SETTLE_TIMEOUT := 3.0
+
+
+func _anyone_moving() -> bool:
+	for c in combatants:
+		if is_instance_valid(c) and c.is_alive and _is_engaged(c) and c.get("is_moving") == true:
+			return true
+	return false
 
 
 func _stand_down() -> void:
@@ -526,6 +544,15 @@ func _start_combat() -> void:
 	# Initial order: initiative descending (higher goes first at tick 0)
 	combatants.sort_custom(func(a, b): return a.initiative > b.initiative)
 	current_tick = 0
+	# Let any halted walk land first (see _begin_combat). Their completion hooks report in while
+	# current_combatant is still null, so they bill nobody; handing out a turn before then would
+	# let a hero's late arrival end that hero's own brand-new turn.
+	var waited := 0.0
+	while _anyone_moving() and waited < SETTLE_TIMEOUT:
+		await get_tree().physics_frame
+		waited += get_physics_process_delta_time()
+	if game_over or mode != Mode.COMBAT or current_combatant != null:
+		return
 	_activate_next()
 
 
@@ -601,8 +628,14 @@ func _highlight_active(active: Node) -> void:
 			c.set_turn_active(c == active and c.is_alive)
 
 
-func turn_done(cost: int) -> void:
+func turn_done(cost: int, reporter: Node = null) -> void:
 	if game_over or not current_combatant:
+		return
+	# Only the combatant whose turn it is can end it. A report from anybody else is a late one —
+	# a walk that was still finishing when the alarm went up, or a mover who died before their
+	# own completion hook ran — and honouring it would end the NEXT combatant's fresh turn and
+	# bill them for somebody else's action.
+	if reporter != null and reporter != current_combatant:
 		return
 
 	if _combat_pending:
@@ -648,9 +681,10 @@ func on_character_died(who: Node) -> void:
 	# Loss before win, because losing is the end of the game and winning is not. A party that
 	# went down with the last goblin has still lost, and asked the other way round it would
 	# stand a dead party up to explore with.
-	if party_members().is_empty():
-		game_over = true
-		turn_label.text = "Defeat! All heroes have fallen."
+	# Through _check_party_wiped, never by hand: it is what emits party_wiped, and that signal is
+	# the only thing that takes the quest to its end screen. Setting game_over here directly left
+	# the game sitting on "Defeat!" forever, with _check_party_wiped then refusing to run at all.
+	if _check_party_wiped():
 		_update_initiative_display()
 		return
 	if mode == Mode.COMBAT and not engaged_enemies_alive():

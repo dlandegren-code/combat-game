@@ -16,8 +16,8 @@ const GROUND_SCALE := 1.6
 const DROP_Y := 0.2
 
 ## Arrow graphic used to render an ammo bundle (one arrow per unit of ammo).
-const ARROW_MESH := "res://Assets/PolygonDungeon/Models/SM_Arrow_01.res"
-const SYNTY_MAT := "res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
+const ARROW_MESH := "res://assets/PolygonDungeon/Models/SM_Arrow_01.res"
+const SYNTY_MAT := "res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
 
 ## Guards against building the visual twice. Both spawners (CombatManager._spawn_gi and
 ## Player._spawn_ground_item) call _apply_visual deferred *and* _ready calls it, which

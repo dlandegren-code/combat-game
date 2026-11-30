@@ -641,9 +641,12 @@ static func _put(layout, rng: RandomNumberGenerator, room: Dictionary, kind: Str
 static func _random_square(layout, rng: RandomNumberGenerator, room: Dictionary,
 		taken: Dictionary, clear_of_arrival: bool = false) -> Vector3:
 	var arrival: Vector3 = layout.party_spawns[0] if not layout.party_spawns.is_empty() 		else Vector3.INF
+	# A house's doorway squares (inside and out) stay clear, as the dungeon's do: an enemy or a
+	# pickup on the seal square ends up inside the shut door — untargetable, and the door blocked.
+	var near_door: Dictionary = DungeonGeneratorScript._door_zone(layout)
 	var pool: Array = []
 	for s in _zone_squares(layout, room):
-		if not _free(s, taken):
+		if not _free(s, taken) or near_door.has(_key(s)):
 			continue
 		if clear_of_arrival and arrival != Vector3.INF and s.distance_to(arrival) < AMBUSH_CLEAR:
 			continue

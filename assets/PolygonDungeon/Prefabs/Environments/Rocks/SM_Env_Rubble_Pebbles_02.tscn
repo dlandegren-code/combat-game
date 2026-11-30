@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://co3a0fueyd2a2"]
 
-[ext_resource type="ArrayMesh" uid="uid://dm24jdyh0xnl5" path="res://Assets/PolygonDungeon/Models/SM_Env_Rubble_Pebbles_02.res" id="1_t7xah"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_ogyis"]
+[ext_resource type="ArrayMesh" uid="uid://dm24jdyh0xnl5" path="res://assets/PolygonDungeon/Models/SM_Env_Rubble_Pebbles_02.res" id="1_t7xah"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_ogyis"]
 
 [node name="SM_Env_Rubble_Pebbles_02" type="MeshInstance3D"]
 gi_mode = 2

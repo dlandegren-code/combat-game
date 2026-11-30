@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://cm3a510flctla"]
 
-[ext_resource type="ArrayMesh" uid="uid://67ntuk151k7c" path="res://Assets/PolygonDungeon/Models/SM_Item_Horn.res" id="1_anauc"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_anauc"]
+[ext_resource type="ArrayMesh" uid="uid://67ntuk151k7c" path="res://assets/PolygonDungeon/Models/SM_Item_Horn.res" id="1_anauc"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_anauc"]
 
 [node name="SM_Item_Horn" type="MeshInstance3D"]
 gi_mode = 2

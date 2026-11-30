@@ -213,12 +213,17 @@ func _character_dual_wields() -> bool:
 func unequip_slot(slot: int) -> void:
 	var item: ItemResource = null
 	match slot:
-		ItemResource.EquipSlot.RIGHT_HAND:
-			item = right_hand
-			right_hand = null
-		ItemResource.EquipSlot.LEFT_HAND:
-			item = left_hand
-			left_hand = null
+		ItemResource.EquipSlot.RIGHT_HAND, ItemResource.EquipSlot.LEFT_HAND:
+			item = right_hand if slot == ItemResource.EquipSlot.RIGHT_HAND else left_hand
+			# A two-hander is held as right_hand == left_hand == item: taking it off either
+			# hand frees both, or the other hand keeps fighting with a weapon that was put away.
+			if item != null and right_hand == left_hand:
+				right_hand = null
+				left_hand = null
+			elif slot == ItemResource.EquipSlot.RIGHT_HAND:
+				right_hand = null
+			else:
+				left_hand = null
 		ItemResource.EquipSlot.ARMOR:
 			item = armor
 			armor = null

@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://b2map8i5heqbj"]
 
-[ext_resource type="ArrayMesh" uid="uid://drx4euikqnhru" path="res://Assets/PolygonDungeon/Models/SM_Trap_Saw_02.res" id="1_le5ri"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_g5eu1"]
+[ext_resource type="ArrayMesh" uid="uid://drx4euikqnhru" path="res://assets/PolygonDungeon/Models/SM_Trap_Saw_02.res" id="1_le5ri"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_g5eu1"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_le5ri"]
 height = 0.0823975

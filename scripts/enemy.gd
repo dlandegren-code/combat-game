@@ -831,6 +831,18 @@ func take_turn() -> void:
 	if not is_alive:
 		end_my_turn(0)
 		return
+	# Still finishing an idle amble — woken mid-stroll by _join_fight, or the settle wait timed
+	# out. Stop at the next square and let the stroll's own _on_move_complete clear _idling
+	# BEFORE planning anything: a combat move that replaced the route would otherwise arrive
+	# with _idling still set and be taken for the amble, never ending the turn.
+	if is_moving:
+		halt_move()
+		while is_moving and is_alive:
+			await get_tree().physics_frame
+		var mgr := _combat_mgr()
+		if not is_alive or mgr == null or mgr.game_over or mgr.current_combatant != self:
+			return
+	_idling = false
 
 	match enemy_type:
 		EnemyType.GOBLIN:
@@ -1067,7 +1079,9 @@ func _has_shot() -> bool:
 	## Arrows for an archer, mana for a bolt for a caster.
 	if can_cast:
 		return mana >= FireboltAbilityScript.MANA_COST
-	return ammo > 0
+	# Arrows are no shot without a bow to loose them: an archer whose bow broke on a parry has
+	# range 0, and treating it as armed left it standing next to a hero, never swinging.
+	return ammo > 0 and get_ranged_range() > 0
 
 
 func get_ranged_range() -> int:
@@ -1425,4 +1439,4 @@ func _on_move_complete() -> void:
 func end_my_turn(cost: int) -> void:
 	var combat_mgr := _combat_mgr()
 	if combat_mgr:
-		combat_mgr.turn_done(cost)
+		combat_mgr.turn_done(cost, self)

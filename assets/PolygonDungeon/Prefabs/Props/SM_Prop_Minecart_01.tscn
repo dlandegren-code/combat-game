@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://btlok2tpksol4"]
 
-[ext_resource type="ArrayMesh" uid="uid://dwieljxvu5tdx" path="res://Assets/PolygonDungeon/Models/SM_Prop_Minecart_01.res" id="1_mab2p"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_0s2wu"]
-[ext_resource type="ArrayMesh" uid="uid://d3jw8h1c8kh51" path="res://Assets/PolygonDungeon/Models/SM_Prop_Minecart_Wheel_01.res" id="3_0s2wu"]
-[ext_resource type="ArrayMesh" uid="uid://b8hj6rpsrupb8" path="res://Assets/PolygonDungeon/Models/SM_Prop_Minecart_Wheel_02.res" id="4_826wu"]
+[ext_resource type="ArrayMesh" uid="uid://dwieljxvu5tdx" path="res://assets/PolygonDungeon/Models/SM_Prop_Minecart_01.res" id="1_mab2p"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_0s2wu"]
+[ext_resource type="ArrayMesh" uid="uid://d3jw8h1c8kh51" path="res://assets/PolygonDungeon/Models/SM_Prop_Minecart_Wheel_01.res" id="3_0s2wu"]
+[ext_resource type="ArrayMesh" uid="uid://b8hj6rpsrupb8" path="res://assets/PolygonDungeon/Models/SM_Prop_Minecart_Wheel_02.res" id="4_826wu"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ouque"]
 points = PackedVector3Array(0.499446, 0.879913, -0.701917, -0.0602202, 0.310478, -0.810441, 0.474525, 1.00049, -0.700965, 0.474525, 1.00049, 0.700965, 0.495942, 0.853921, 0.69684, 0.398202, 0.278468, 0.550713, 0.384476, 0.269483, -0.590378, -0.136251, 0.183803, -0.709057, -0.395202, 0.275821, -0.579589, -0.488756, 0.805465, -0.67193, -0.471525, 1.00322, -0.705884, -0.471622, 1.00338, 0.705884, 0.0409268, 0.335829, 0.810441, -0.136251, 0.183803, 0.709057, -0.395786, 0.275259, 0.580224, -0.495084, 0.954041, 0.704614)

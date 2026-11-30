@@ -529,14 +529,14 @@ func display_model_path() -> String:
 	# arrow. So the single arrow is named here instead, where the inventory cell can photograph
 	# it and the floor never sees it.
 	if item_type == ItemType.AMMO:
-		return "res://Assets/PolygonDungeon/Models/SM_Arrow_01.res"
+		return "res://assets/PolygonDungeon/Models/SM_Arrow_01.res"
 	match weapon_kind():
 		"bow":
 			return "res://assets/weapons/bow.fbx"
 		"hammer":
-			return "res://Assets/PolygonDungeon/Models/SM_Wep_Hammer_Small_01.res"
+			return "res://assets/PolygonDungeon/Models/SM_Wep_Hammer_Small_01.res"
 		"axe":
-			return "res://Assets/PolygonDungeon/Models/SM_Wep_Goblin_Axe_Large_01.res"
+			return "res://assets/PolygonDungeon/Models/SM_Wep_Goblin_Axe_Large_01.res"
 		"shield":
 			return "res://assets/weapons/Shield_1.obj"
 		"blade":

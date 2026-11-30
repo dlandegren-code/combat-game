@@ -1,6 +1,6 @@
 [gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://kag4c1u6lmho"]
 
-[ext_resource type="Texture2D" uid="uid://b52cv3vucf7n6" path="res://Assets/PolygonDungeon/Textures/Emmisive/Emmisive_01.png" id="1_3ttpq"]
+[ext_resource type="Texture2D" uid="uid://b52cv3vucf7n6" path="res://assets/PolygonDungeon/Textures/Emmisive/Emmisive_01.png" id="1_3ttpq"]
 
 [resource]
 resource_name = "Dungeon_Material_Snow_mat"

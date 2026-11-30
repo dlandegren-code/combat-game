@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://mq56hchesuih"]
 
-[ext_resource type="ArrayMesh" uid="uid://b66mjflasa1sb" path="res://Assets/PolygonDungeon/Models/SM_Env_Wall_Wood_Beams_01.res" id="1_ignoh"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_luk7h"]
+[ext_resource type="ArrayMesh" uid="uid://b66mjflasa1sb" path="res://assets/PolygonDungeon/Models/SM_Env_Wall_Wood_Beams_01.res" id="1_ignoh"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_luk7h"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_6rged"]
 points = PackedVector3Array(0.0343021, 0.286663, 0, 0.041541, 0.286214, 0.417779, 4.96444, 0.286663, 0, 0.0511928, 2.77556e-17, 0.00143131, 0.0511928, 2.77556e-17, 0.416961, 4.95672, 0.286214, 0.417779, 4.94706, 2.77556e-17, 0.416961, 4.94706, 2.77556e-17, 0.00143131)

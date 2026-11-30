@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://ca8ylkga16mph"]
 
-[ext_resource type="ArrayMesh" uid="uid://tfb7h0k2gqbu" path="res://Assets/PolygonDungeon/Models/SM_Wep_Goblin_Mace_01.res" id="1_60yvj"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_dpiab"]
+[ext_resource type="ArrayMesh" uid="uid://tfb7h0k2gqbu" path="res://assets/PolygonDungeon/Models/SM_Wep_Goblin_Mace_01.res" id="1_60yvj"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_dpiab"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_k6yhw"]
 points = PackedVector3Array(-0.118172, 0.564958, -0.0620159, -0.0426583, -0.190107, -0.0469463, -0.0426583, -0.190107, 0.0134742, -0.103055, 0.564958, 0.104105, -0.0979216, 0.680355, 0.0558442, -0.103055, 0.640399, -0.12246, 0.0177622, -0.190107, -0.0620159, 0.0328554, -0.190107, 0.0134742, 0.0177622, -0.175019, 0.0285675, 0.078159, 0.54987, 0.119222, 0.0932996, 0.670576, 0.104105, -0.0275177, 0.761385, 0.0134742, 0.0479487, 0.655581, -0.12246, 0.12351, 0.564958, -0.0922498, 0.12351, 0.564958, -0.0016191, 0.12351, 0.700846, -0.0166651)

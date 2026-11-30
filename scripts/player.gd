@@ -978,6 +978,15 @@ func _try_trip(target: Node) -> bool:
 	return hit
 
 
+func halt_move() -> void:
+	## Cut short by the alarm (CombatManager._begin_combat): the walk stops at the next square,
+	## and a swing queued for the far end is dropped — the fight that just started decides when
+	## this hero gets to strike, not the click made before it.
+	super.halt_move()
+	_queued_attack = null
+	_queued_attack_slot = NO_ACTION
+
+
 func _on_move_complete() -> void:
 	can_act = false
 	if _queued_attack != null:
@@ -987,7 +996,7 @@ func _on_move_complete() -> void:
 		return
 	var combat_mgr := _combat_mgr()
 	if combat_mgr:
-		combat_mgr.turn_done(max(_pending_cost, 1))
+		combat_mgr.turn_done(max(_pending_cost, 1), self)
 
 
 func _run_queued_attack() -> void:
@@ -1015,4 +1024,4 @@ func _run_queued_attack() -> void:
 
 	var combat_mgr := _combat_mgr()
 	if combat_mgr:
-		combat_mgr.turn_done(max(_pending_cost, 1))
+		combat_mgr.turn_done(max(_pending_cost, 1), self)

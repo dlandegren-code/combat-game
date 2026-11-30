@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://ccwml2cm1v314"]
 
-[ext_resource type="ArrayMesh" uid="uid://7l87cwgirw6t" path="res://Assets/PolygonDungeon/Models/SM_Trap_Spears_Grate_01.res" id="1_5npgv"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_jbgm2"]
+[ext_resource type="ArrayMesh" uid="uid://7l87cwgirw6t" path="res://assets/PolygonDungeon/Models/SM_Trap_Spears_Grate_01.res" id="1_5npgv"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_jbgm2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5npgv"]
 size = Vector3(2.45564, 0.285217, 2.5108)

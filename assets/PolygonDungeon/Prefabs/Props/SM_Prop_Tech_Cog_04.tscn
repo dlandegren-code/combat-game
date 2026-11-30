@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://c1dp1toydxfah"]
 
-[ext_resource type="ArrayMesh" uid="uid://blal506vdv83v" path="res://Assets/PolygonDungeon/Models/SM_Prop_Tech_Cog_04.res" id="1_37on5"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_ec25o"]
+[ext_resource type="ArrayMesh" uid="uid://blal506vdv83v" path="res://assets/PolygonDungeon/Models/SM_Prop_Tech_Cog_04.res" id="1_37on5"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_ec25o"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_37on5"]
 height = 0.115967

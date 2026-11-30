@@ -1,8 +1,8 @@
 [gd_scene load_steps=6 format=3 uid="uid://r8ktqux34i1w"]
 
-[ext_resource type="ArrayMesh" uid="uid://dvh1gav5u7xk" path="res://Assets/PolygonDungeon/Models/SM_Prop_Chest_02.res" id="1_j5pgx"]
-[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://Assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_mkx2y"]
-[ext_resource type="ArrayMesh" uid="uid://c5ufejdxxx7k6" path="res://Assets/PolygonDungeon/Models/SM_Prop_Chest_02_Lid.res" id="3_mkx2y"]
+[ext_resource type="ArrayMesh" uid="uid://dvh1gav5u7xk" path="res://assets/PolygonDungeon/Models/SM_Prop_Chest_02.res" id="1_j5pgx"]
+[ext_resource type="Material" uid="uid://dqhxcvoo6n4sc" path="res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres" id="2_mkx2y"]
+[ext_resource type="ArrayMesh" uid="uid://c5ufejdxxx7k6" path="res://assets/PolygonDungeon/Models/SM_Prop_Chest_02_Lid.res" id="3_mkx2y"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_e4ss8"]
 points = PackedVector3Array(-0.455815, -1.09578e-08, -0.313188, -0.544505, 0.229692, -0.0553084, -0.4378, 0.373614, -0.279487, -0.264044, 0.360338, -0.300843, 0.455708, -1.09578e-08, -0.313188, -0.455815, -1.09578e-08, 0.305279, -0.544505, 0.229692, 0.0636939, -0.527555, 0.261366, -0.0534567, -0.4378, 0.373614, 0.287873, 0.437693, 0.373614, -0.279487, 0.263938, 0.360338, -0.300843, 0.449525, 0.00252367, 0.317376, 0.544505, 0.229692, -0.0553084, 0.544505, 0.229692, 0.0636939, 0.448886, 0.0348926, 0.316883, 0.437693, 0.373614, 0.287873)

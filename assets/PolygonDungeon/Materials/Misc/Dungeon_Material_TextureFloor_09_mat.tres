@@ -1,7 +1,7 @@
 [gd_resource type="StandardMaterial3D" load_steps=3 format=3 uid="uid://c573kowdiuchq"]
 
-[ext_resource type="Texture2D" uid="uid://buo5ej3n6qc8x" path="res://Assets/PolygonDungeon/Textures/Misc/ExtraTiles/Dungeons_Texture_FloorTile_09_01.png" id="1_nybuo"]
-[ext_resource type="Texture2D" uid="uid://dyhy28ropg1xm" path="res://Assets/PolygonDungeon/Textures/Misc/ExtraTiles/Dungeons_Texture_FloorTile_09_normals.png" id="2_6um7a"]
+[ext_resource type="Texture2D" uid="uid://buo5ej3n6qc8x" path="res://assets/PolygonDungeon/Textures/Misc/ExtraTiles/Dungeons_Texture_FloorTile_09_01.png" id="1_nybuo"]
+[ext_resource type="Texture2D" uid="uid://dyhy28ropg1xm" path="res://assets/PolygonDungeon/Textures/Misc/ExtraTiles/Dungeons_Texture_FloorTile_09_normals.png" id="2_6um7a"]
 
 [resource]
 resource_name = "Dungeon_Material_TextureFloor_09_mat"

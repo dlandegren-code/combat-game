@@ -132,6 +132,8 @@ func can_interact(_actor) -> bool:
 func interact_verb() -> String:
 	if locked:
 		return "Locked"
+	if is_open and _doorway_occupied():
+		return "Blocked"
 	return "Close" if is_open else "Open"
 
 
@@ -139,7 +141,28 @@ func interact(_actor) -> void:
 	if locked:
 		PropSfx.door_locked(get_parent(), global_position + Vector3(0, 1.0, 0))
 		return
+	# Nobody shuts a door on somebody standing in it. Closing would switch the blocker box back
+	# on around them — a unit sealed inside a wall that arrows and sight lines then hit instead.
+	if is_open and _doorway_occupied():
+		return
 	set_open(not is_open)
+
+
+func _doorway_occupied() -> bool:
+	## Is a living combatant standing on (or stepping onto) the square this door seals?
+	var seal := global_position
+	for c in get_tree().get_nodes_in_group("combatants"):
+		if not is_instance_valid(c) or not c.get("is_alive"):
+			continue
+		var spots: Array = [c.global_position]
+		var tp = c.get("target_position")
+		var parent := c.get_parent() as Node3D
+		if tp is Vector3:
+			spots.append(parent.to_global(tp) if parent != null else tp)
+		for p in spots:
+			if Vector2(p.x - seal.x, p.z - seal.z).length() < 0.6:
+				return true
+	return false
 
 
 func interact_cursor_hint(_actor) -> String:
