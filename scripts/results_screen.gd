@@ -23,6 +23,14 @@ const HEADLINES := {
 }
 
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()

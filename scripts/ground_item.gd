@@ -123,6 +123,9 @@ func _apply_visual() -> void:
 				ItemResource.ItemType.ARMOR:
 					_set_color(Color(0.4, 0.6, 0.4, 1))  ## green for armor
 					_set_size(Vector3(0.35, 0.12, 0.25))
+				ItemResource.ItemType.REAGENT:
+					_set_color(Color(0.45, 0.75, 0.6, 1))  ## pale green for reagents
+					_set_size(Vector3(0.16, 0.16, 0.16))
 
 	# Add a name label floating above
 	var label := Label3D.new()

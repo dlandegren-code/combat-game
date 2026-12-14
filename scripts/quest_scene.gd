@@ -38,6 +38,14 @@ const RESULTS_SCENE := "res://scenes/results_screen.tscn"
 const XP_PER_KILL := 20
 const GOLD_PER_KILL := 15
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 ## The bodies standing in for GameState.party, in the same order. Written at hydration and
 ## read back at capture, so the pairing between a hero and their data is never guessed from a
 ## name.

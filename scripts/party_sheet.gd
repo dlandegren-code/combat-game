@@ -43,6 +43,14 @@ const TABS := [
 	{"id": "spells", "label": "Spells"},
 ]
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 ## Which page to open on. Set by whoever changes to this scene and read once, on the way in.
 ##
 ## A static rather than a GameState field: which page a player clicked is a property of THIS

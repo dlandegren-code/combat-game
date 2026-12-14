@@ -19,6 +19,7 @@ class_name SaveGame
 ## Save button says so.
 
 const CharacterDataScript := preload("res://scripts/character_data.gd")
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
 
 const PATH := "user://savegame.json"
 
@@ -33,6 +34,11 @@ const SAVE_VERSION := 1
 const SUMMARY_KEY := "summary"
 
 
+static func _gs() -> Node:
+	## The GameState autoload, looked up live. See game_state_ref.gd.
+	return GameStateRef.live()
+
+
 static func has_save(path: String = PATH) -> bool:
 	return FileAccess.file_exists(path)
 
@@ -44,7 +50,7 @@ static func save(path: String = PATH) -> bool:
 		"save_version": SAVE_VERSION,
 		"saved_at": int(Time.get_unix_time_from_system()),
 		SUMMARY_KEY: _summarise(),
-		"state": GameState.to_dict(),
+		"state": _gs().to_dict(),
 	}
 	var text := JSON.stringify(payload, "  ")
 	if not _write_atomically(path, text):
@@ -64,7 +70,7 @@ static func load_into_state(path: String = PATH) -> bool:
 	if state.is_empty():
 		push_error("SaveGame: %s has no party in it" % path)
 		return false
-	GameState.from_dict(state)
+	_gs().from_dict(state)
 	return true
 
 
@@ -147,14 +153,14 @@ static func _migrate(payload: Dictionary, from_version: int) -> Dictionary:
 
 static func _summarise() -> Dictionary:
 	var members: Array = []
-	for member in GameState.party:
+	for member in _gs().party:
 		members.append({
 			"character_name": member.character_name,
 			"class_id": member.class_id,
 			"level": member.level,
 			"xp": member.xp,
 		})
-	return {"party": members, "gold": GameState.gold}
+	return {"party": members, "gold": _gs().gold}
 
 
 static func _write_atomically(path: String, text: String) -> bool:

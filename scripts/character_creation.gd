@@ -19,6 +19,14 @@ const DEFAULT_NAMES := {
 	"wizard": "Maelis",
 }
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 var _class_id: String = CharacterClassesScript.ORDER[0]
 var _name_field: LineEdit
 

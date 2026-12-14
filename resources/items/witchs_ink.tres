@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_resource.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Witch's Ink"
+item_type = 10
+reagent_use = "Enchanting — binding sigils"
+durability = 0
+throw_range = 0
+model_path = "res://assets/PolygonDungeon/Models/SM_Item_Inkwell_01.res"
+model_material_path = "res://assets/PolygonDungeon/Materials/Dungeon_Material_01_mat.tres"
+model_scale = 0.26
+model_tint = Color(0.62, 0.5, 0.8, 1)
+model_glow = Color(0.7, 0.46, 1, 1)
+model_glow_energy = 1.35
+model_ground_rotation = Vector3(0, 0, 0)

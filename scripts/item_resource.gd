@@ -2,7 +2,8 @@ extends Resource
 class_name ItemResource
 
 ## Appended, never renumbered: these ordinals are stored in every .tres in resources/items.
-enum ItemType { WEAPON, THROWABLE, CONSUMABLE, AMMO, SHIELD, ARMOR, HELMET, LEGS, KEY, QUIVER }
+enum ItemType { WEAPON, THROWABLE, CONSUMABLE, AMMO, SHIELD, ARMOR, HELMET, LEGS, KEY, QUIVER,
+	REAGENT }
 
 ## Appended, never renumbered, like ItemType: saves store these as the keys of `equipped`.
 enum EquipSlot {
@@ -75,6 +76,15 @@ const BROKEN_DAMAGE_PENALTY := 2
 ## it belongs to not existing yet.
 @export var key_id: String = ""
 
+## What this reagent is for, written for the player: "Alchemy — healing draughts".
+##
+## Deliberately a plain string rather than a reference to a recipe, for exactly the reason
+## key_id is one: nothing names its recipe yet, and a reagent is foraged long before the
+## bench that will use it is built. It is the item's own description of itself, so the card
+## can say what the thing is FOR instead of leaving a bare "Reagent" with no stats under it.
+## Empty on every non-reagent item; nothing reads it for those.
+@export var reagent_use: String = ""
+
 ## Added to the wielder's attack skill on the d20 scale: +2 is ten percentage points.
 @export var attack_bonus: int = 0
 @export var damage_bonus: int = 0
@@ -118,9 +128,62 @@ const DEFAULT_THROW_RANGE := 2
 @export var ammo_capacity: int = 0
 
 ## --- Display model ---
-## When model_path is set, it drives BOTH the equipped (in-hand) and dropped
-## (ground) visuals, replacing the old name/type-based lookups. Leave it "" to
-## fall back to that legacy behaviour.
+## Fallback disc the glow halo uses if the generated ring is unavailable - the Polygon
+## pack's own sparkle sheet, a radial gradient with nothing drawn in it.
+const SOFT_SPOT_TEXTURE := "res://assets/PolygonParticles/Textures/PolygonParticles_Soft_Spot.png"
+## Where in the halo's radius the ring starts to brighten, peaks, and fades out.
+##
+## The halo used to be a FILLED disc: brightest in the middle, fading to nothing at the rim.
+## Centred on the model as it is, it therefore painted its brightest part straight OVER the
+## item - which is what turned the Glowcap into a white blob and drowned the Ember Shard's
+## facets, and it is why raising and lowering the gain never fixed either of them. A ring is
+## what a halo actually is: light spilling AROUND a bright thing, leaving the thing itself
+## alone in the middle. It costs nothing to draw one instead of a disc.
+const HALO_RING_INNER := 0.46
+const HALO_RING_PEAK := 0.72
+const HALO_RING_OUTER := 1.0
+## Resolution of the generated ring. Small, because it is only a gradient, and every item
+## shares the one texture.
+const HALO_RING_PX := 128
+## Halo diameter, as a multiple of the model's longest measured side.
+##
+## The item itself is now drawn at 1/HALO_SPAN of the cell so that its spill has somewhere to
+## go - see _fit in item_thumbnails. On the ground the ratio only sets how far the spill
+## reaches.
+const HALO_SPAN := 1.45
+## How opaque the halo is per unit of model_glow_energy, and its ceiling.
+##
+## This governs how far the spill REACHES, not how bright it is: the albedo is normalised
+## below so the halo peaks at the same luminance for every item, whatever its energy.
+const HALO_ALPHA := 0.22
+const HALO_ALPHA_MAX := 0.6
+## The halo's PEAK LUMINANCE once its alpha has been applied - the number the thumbnail
+## viewport's bloom threshold is measured against.
+##
+## Normalised per item rather than multiplied by one constant, because scaling a saturated
+## colour is exactly what broke this. Both reagents' halos shared one gain, so the Glowcap's
+## green went past 1.0 and clipped to a white core - it photographed as a white mushroom with
+## no green left - while the Ember Shard's red, intrinsically dark in luminance, stayed far
+## under the threshold and produced no visible spill at all. Dividing by each colour's own
+## luminance puts every glow at the same brightness while preserving its hue, which is what
+## makes the shard read as red light rather than as a pale lozenge.
+const HALO_PEAK_LUM := 0.9
+## Emission strength per unit of model_glow_energy, and its ceiling.
+##
+## Emission ADDs to the surface, so a colour at energy 1.0 or above lands on top of the atlas
+## albedo and clips to white — the item stops being a lit thing and becomes a bright shape.
+## Keeping the multiplier under 0.4 per unit lifts the surface with the glow colour while
+## leaving enough headroom for the mesh's own facets and texture to read through it.
+const EMISSION_PER_ENERGY := 0.34
+## Lowered from 0.85. Emission ADDs straight onto an albedo the thumbnail's key and fill
+## lights have already driven close to full, so a 0.85 addend clipped the Glowcap's green
+## channel to 1.0 and it photographed as a white mushroom. What blooms in these cells is
+## the HALO - a saturated colour like the Ember Shard's red can never cross a luminance
+## threshold, since pure red is only 0.299 - so emission only has to lift the surface off
+## the atlas without destroying its colour.
+const EMISSION_MAX := 0.32
+const LAMP_ENERGY := 0.9
+
 @export_group("Display Model")
 ## Inventory icon. Leave "" to let ItemIcons guess from the item's name and type, which is
 ## what every existing item does; set it only to override that guess.
@@ -141,8 +204,30 @@ const DEFAULT_THROW_RANGE := 2
 ## to choose the hole and the piece renders as a folded sheet of metal.
 @export var icon_rotation_override: bool = false
 @export var icon_rotation: Vector3 = Vector3.ZERO
+## When model_path is set, it drives BOTH the equipped (in-hand) and dropped
+## (ground) visuals, replacing the old name/type-based lookups. Leave it "" to
+## fall back to that legacy behaviour.
 @export var model_path: String = ""                ## PackedScene or Mesh to show; "" = auto by name/type
 @export var model_material_path: String = ""       ## atlas material for meshes shipped without one; "" = embedded
+## Colour to wash the model with, multiplied over its atlas. White leaves it as the artist made it.
+##
+## The Synty packs draw every prop in a category from ONE atlas, so a mushroom, a potion and a
+## barrel all sample the same texture page — recolouring the material file itself would repaint
+## the whole pack. This tint is applied to a per-item COPY of that material instead (see
+## _tinted), which is why two items can share an atlas and still differ in colour.
+@export var model_tint: Color = Color(1, 1, 1)
+## Colour this item glows, for a reagent that should read as lit from within.
+##
+## The ALPHA is the switch: 0 leaves the item unlit, anything above it lights it. The RGB is
+## the light itself, so a warm ember and a cold ward are the same field.
+##
+## Not a bloom setting. No environment in this project enables screen glow, so emission on its
+## own only makes a surface BRIGHTER — it does not spill. What makes these read as glowing is
+## the pair built in _add_glow: an additive halo and a small lamp, neither of which needs bloom.
+@export var model_glow: Color = Color(1, 1, 1, 0)
+## How hard the glow burns. Drives the emission, the halo's opacity and the lamp's energy
+## together, so one number keeps them in step.
+@export var model_glow_energy: float = 2.0
 @export var model_scale: float = 0.5               ## longest-dimension target size in tiles (<=0 = leave native scale)
 @export var model_hand_position: Vector3 = Vector3.ZERO       ## offset in the hand socket
 @export var model_hand_rotation: Vector3 = Vector3.ZERO       ## rotation in the hand socket (degrees)
@@ -200,7 +285,7 @@ const DEFAULT_THROW_RANGE := 2
 const VALUE_BASE := {
 	ItemType.WEAPON: 12, ItemType.THROWABLE: 10, ItemType.CONSUMABLE: 8, ItemType.AMMO: 5,
 	ItemType.SHIELD: 16, ItemType.ARMOR: 20, ItemType.HELMET: 14, ItemType.LEGS: 14,
-	ItemType.KEY: 0, ItemType.QUIVER: 10,
+	ItemType.KEY: 0, ItemType.QUIVER: 10, ItemType.REAGENT: 6,
 }
 const VALUE_PER_ATTACK := 4     ## per point on the d20 (5%), so +2 is worth one old point
 const VALUE_PER_DAMAGE := 8
@@ -290,11 +375,237 @@ func instantiate_model() -> Node3D:
 	if model_material_path != "":
 		var mat: Material = load(model_material_path)
 		if mat:
+			var tinted: Material = _tinted(mat)
 			for m in meshes:
-				(m as MeshInstance3D).material_override = mat
+				(m as MeshInstance3D).material_override = tinted
 
 	_center_and_scale_model(node, meshes)
+
+	if is_glowing():
+		_add_glow(node, meshes)
 	return node
+
+
+func is_glowing() -> bool:
+	## True when this item should read as lit from within — see model_glow.
+	return model_glow.a > 0.0
+
+
+func _add_glow(node: Node3D, meshes: Array) -> void:
+	## Make the item look lit rather than merely lit up.
+	##
+	## Three pieces, because one alone does not read at this size:
+	##
+	##  1. EMISSION on the item's own material, so the thing itself is not a dark silhouette
+	##     sitting inside its own light.
+	##  2. A HALO billboard — an additive soft spot grown from the model's own measured size,
+	##     which is what the eye actually reads as "glowing". Additive, so it brightens the
+	##     floor behind it instead of drawing a grey disc.
+	##  3. A small OmniLight3D, so the glow lights the ground it is dropped on. This is the
+	##     part that makes it read at a glance in a bag or on a dark floor.
+	##
+	## Deliberately no WorldEnvironment.bloom anywhere: enabling screen glow would change how
+	## every fire, heal burst and firebolt in the game renders, which is not this item's call
+	## to make. Halo plus lamp needs no bloom at all.
+	if not is_glowing():
+		return
+	var glow_colour := Color(model_glow.r, model_glow.g, model_glow.b, 1.0)
+
+	# 1. Emission. Built on a COPY, for the same reason _tinted copies: the atlas is shared.
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if mi == null:
+			continue
+		var src: Material = mi.material_override
+		if src == null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			src = mi.mesh.surface_get_material(0)
+		var base := src as BaseMaterial3D
+		if base == null:
+			continue
+		var lit := base.duplicate() as BaseMaterial3D
+		lit.emission_enabled = true
+		lit.emission = glow_colour
+		# The atlas already carries an emissive texture page. Left on, it masks the emission
+		# to whatever that page paints at these UVs — which for a gem is nothing at all, so
+		# the glow would silently do zero. Clearing it makes the emission flood the surface.
+		lit.emission_texture = null
+		# The atlas sets emission_operator = MULTIPLY, which multiplies the emission colour by
+		# the emissive texture page. Having just cleared that texture, a multiply op leaves
+		# nothing behind — the surface stayed as dark as it was and the "glow" was carried
+		# entirely by the halo and lamp. On the floor that looked fine, because the lamp lights
+		# the ground under the item; in a catalogue photograph against a transparent
+		# background there is no ground to light, so the item itself has to be bright. ADD is
+		# what makes emission actually flood the surface.
+		lit.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		# ADD lands on top of the atlas albedo, so anything at 1.0 or above clips every channel
+		# to white and the item becomes a bright silhouette instead of a lit object. Capped
+		# below full so the glow colour still reads as a colour — the Glowcap has to look
+		# green, not white — and the mesh keeps its shading.
+		lit.emission_energy_multiplier = clampf(
+			model_glow_energy * EMISSION_PER_ENERGY, 0.0, EMISSION_MAX)
+		mi.material_override = lit
+
+	# Measured, not guessed: halo and lamp are placed at the model's own CENTRE and sized from
+	# its own bounding box, so they fit a small gem and a large mushroom alike.
+	#
+	# The bounds are taken in NODE-LOCAL space on purpose. A PackedScene model arrives as a
+	# wrapper node whose child meshes get shifted onto its centre, but a bare Mesh IS the node,
+	# so _center_and_scale_model has to move the node itself — which leaves the node's origin
+	# sitting wherever the artist authored it (for the gem, its bottom tip). Reading the bounds
+	# WITHOUT the node's own transform is what puts the glow on the item's middle in both cases,
+	# and is also what keeps the halo the same size relative to the model either way.
+	var aabb := _model_bounds_local(node, meshes)
+	if aabb.size == Vector3.ZERO:
+		return
+	var span: float = maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
+	var centre: Vector3 = aabb.get_center()
+
+	# 2. Halo.
+	#
+	# A Sprite3D with an explicit additive material: the default sprite material blends
+	# normally, which draws a grey disc over whatever is behind it instead of brightening it.
+	# Additive is the whole reason this reads as light rather than as a decal.
+	# The generated RING, not the filled soft-spot disc - see HALO_RING_INNER.
+	var halo_tex: Texture2D = _halo_ring_texture()
+	if halo_tex == null:
+		halo_tex = load(SOFT_SPOT_TEXTURE)
+	if halo_tex != null:
+		var halo_mat := StandardMaterial3D.new()
+		halo_mat.albedo_texture = halo_tex
+		# NORMALISED, not merely scaled. Dividing by the colour's own luminance gives a
+		# direction of unit brightness with the hue intact; multiplying that so the
+		# post-alpha peak lands on HALO_PEAK_LUM makes the halo equally bright for every
+		# colour. See HALO_PEAK_LUM for why a plain multiply was wrong.
+		var halo_alpha: float = clampf(
+			HALO_ALPHA * model_glow_energy, 0.15, HALO_ALPHA_MAX)
+		var halo_lum: float = maxf(0.001,
+			0.299 * glow_colour.r + 0.587 * glow_colour.g + 0.114 * glow_colour.b)
+		var halo_gain: float = HALO_PEAK_LUM / (halo_lum * halo_alpha)
+		halo_mat.albedo_color = Color(
+			glow_colour.r * halo_gain,
+			glow_colour.g * halo_gain,
+			glow_colour.b * halo_gain,
+			halo_alpha)
+		halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		halo_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		# Stops the halo writing depth, so it cannot occlude the item sitting inside it.
+		halo_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		# Still depth-TESTED, so a wall or a body standing in front of the item hides its halo.
+		halo_mat.no_depth_test = false
+
+		var halo := Sprite3D.new()
+		halo.name = "Glow"
+		halo.texture = halo_tex
+		halo.material_override = halo_mat
+		halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		halo.shaded = false
+		# Sized from the model's own measured span so a small gem and a large mushroom both
+		# get spill that fits them. span is in node-LOCAL units and this sprite is a child of
+		# `node`, so the parent's model_scale applies to it too — which is what keeps the halo
+		# proportional to the item rather than to the scale the item happens to use.
+		var tex_px: float = float(maxi(halo_tex.get_width(), 1))
+		halo.pixel_size = (span * HALO_SPAN) / tex_px
+		halo.render_priority = 1
+		# At the model's middle, not the node's origin — see the note on aabb above.
+		halo.position = centre
+		node.add_child(halo)
+
+	# 3. Lamp, so the glow actually lights the floor it was dropped on — the part that reads
+	# at a glance. Sits at the model's middle so the spill comes off the whole item rather
+	# than off whichever end the artist happened to put the origin on.
+	var lamp := OmniLight3D.new()
+	lamp.name = "GlowLight"
+	lamp.light_color = glow_colour
+	lamp.light_energy = LAMP_ENERGY * model_glow_energy
+	lamp.omni_range = span * HALO_SPAN * 1.6
+	lamp.shadow_enabled = false
+	lamp.position = centre
+	node.add_child(lamp)
+
+
+## Shared once per process: the ring is a fixed gradient, identical for every item.
+static var _ring_cache: Texture2D = null
+
+
+static func _halo_ring_texture() -> Texture2D:
+	## Build the halo's radial ring once and hand the same texture to every item.
+	##
+	## A GradientTexture2D in radial fill mode: transparent at the centre, brightest at
+	## HALO_RING_PEAK, gone by HALO_RING_OUTER. White, with the ALPHA carrying the shape, so
+	## the halo's albedo_color tints it to whatever the item's glow colour happens to be.
+	if _ring_cache != null:
+		return _ring_cache
+
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, HALO_RING_INNER, HALO_RING_PEAK, HALO_RING_OUTER])
+	g.colors = PackedColorArray([
+		Color(1, 1, 1, 0),
+		Color(1, 1, 1, 0.06),
+		Color(1, 1, 1, 1),
+		Color(1, 1, 1, 0),
+	])
+
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = HALO_RING_PX
+	tex.height = HALO_RING_PX
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	_ring_cache = tex
+	return _ring_cache
+
+
+func _model_bounds_local(node: Node3D, meshes: Array) -> AABB:
+	## The model's bounding box in the space its CHILDREN live in — i.e. the space
+	## halo.position is expressed in.
+	##
+	## Each mesh is measured relative to `node`, deliberately EXCLUDING the node's own
+	## transform. That matters because a bare-Mesh model IS the node: _center_and_scale_model
+	## then offsets and scales the node itself, so folding its transform in would report the
+	## model already centred and hide the fact that its origin sits at the bottom tip. Measured
+	## this way, the box says where the model really lies around that origin, for a wrapper
+	## node and a bare mesh alike.
+	var aabb := AABB()
+	var first := true
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if mi.mesh:
+			var box: AABB = _xform_within(mi, node) * mi.mesh.get_aabb()
+			aabb = box if first else aabb.merge(box)
+			first = false
+	return aabb
+
+
+func _xform_within(mi: Node3D, root: Node3D) -> Transform3D:
+	## `mi`'s transform relative to `root`, excluding root's own — identity when they are the
+	## same node.
+	var t := Transform3D.IDENTITY
+	var n: Node3D = mi
+	while n != null and n != root:
+		t = n.transform * t
+		n = n.get_parent() as Node3D
+	return t
+
+
+func _tinted(mat: Material) -> Material:
+	## A per-item COPY of `mat` carrying `model_tint`, or `mat` itself when there is no tint.
+	##
+	## The copy is the point. model_material_path names a shared atlas — the same .tres every
+	## dungeon prop draws from — so writing a colour into it would repaint every item in the
+	## game at once, and the change would persist in the .tres on disk. A duplicate keeps the
+	## tint to the one item that asked for it.
+	if model_tint == Color(1, 1, 1):
+		return mat
+	var copy := mat.duplicate() as BaseMaterial3D
+	if copy == null:
+		# Not a BaseMaterial3D (a shader material, say): nothing to tint, and inventing one
+		# would lose whatever made it special. Leave it alone.
+		return mat
+	copy.albedo_color = copy.albedo_color * model_tint
+	return copy
 
 
 func _collect_model_meshes(node: Node, out: Array) -> void:
@@ -349,6 +660,8 @@ func type_name() -> String:
 			kind = "Key"
 		ItemType.QUIVER:
 			kind = "Quiver"
+		ItemType.REAGENT:
+			kind = "Reagent"
 	if item_type == ItemType.WEAPON and handedness == Handedness.TWO_HANDED:
 		kind = "Two-Handed " + kind
 	return kind
@@ -405,6 +718,10 @@ func stat_lines() -> Array:
 		out.append(["Dodges arrows", "yes"])
 	if item_type == ItemType.QUIVER:
 		out.append(["Holds", "%d arrows" % ammo_capacity])
+	if item_type == ItemType.REAGENT and reagent_use != "":
+		# A reagent has no number to lead with, so its card would otherwise be a name and a
+		# colour. This is what it is for, in the item's own words.
+		out.append(["Used for", reagent_use])
 	if item_type == ItemType.WEAPON or item_type == ItemType.THROWABLE 			or item_type == ItemType.SHIELD:
 		out.append(["Durability", "broken" if broken else str(durability)])
 	return out

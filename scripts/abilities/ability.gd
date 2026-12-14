@@ -9,7 +9,9 @@ class_name Ability
 ## new script extending this, override execute() (and can_target/get_range as
 ## needed), and append it to the combatant's abilities.
 
-enum TargetKind { SELF, TILE, ENEMY }
+## ALLY is appended rather than slotted in beside the others: the kind is stored as a plain int
+## on the resource, so appending is what keeps an existing ability meaning what it meant.
+enum TargetKind { SELF, TILE, ENEMY, ALLY }
 
 @export var display_name: String = "Ability"
 @export var target_kind: int = TargetKind.ENEMY
@@ -17,6 +19,10 @@ enum TargetKind { SELF, TILE, ENEMY }
 func targets_enemy() -> bool: return target_kind == TargetKind.ENEMY
 func targets_tile() -> bool: return target_kind == TargetKind.TILE
 func targets_self() -> bool: return target_kind == TargetKind.SELF
+## A FRIEND, aimed at like an enemy: the action is armed and then a party member is clicked.
+## Unlike SELF it needs a body under the mouse, so it goes through targeting rather than firing
+## the moment the slot is chosen. See Player._resolve_at, which is where a click is read for one.
+func targets_ally() -> bool: return target_kind == TargetKind.ALLY
 
 ## Time-unit cost of using this ability (usually read from the actor's stats).
 func get_cost(_actor) -> int:
@@ -78,6 +84,9 @@ const CURSOR_ITEMS := ICONS + "Items01_Clean.png"
 const CURSOR_DAGGER := ICONS + "Daggers01_Clean.png"
 const CURSOR_SHIELD := ICONS + "Shields01_Clean.png"
 const CURSOR_STAFF := ICONS + "Staves01_Clean.png"
+## A bandaged hand. The only pointer in the set that means "this will do somebody good", which is
+## exactly what the one friendly action in the game needs it for.
+const CURSOR_HEAL := ICONS + "Healing01_Clean.png"
 
 
 ## Which pointer to show over `target`, which has ALREADY passed can_target. Return an icon
@@ -117,5 +126,9 @@ func get_description(_actor) -> String:
 
 
 ## Damage this would deal right now, as text ("7 fire"). Empty when it deals none.
+##
+## May be asked with a null actor: a spell is described in town, where there is no body to read
+## stats off. Anything overridden here must survive that and answer in the spell's own terms —
+## see firebolt_ability.gd.
 func get_damage_text(_actor) -> String:
 	return ""

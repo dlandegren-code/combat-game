@@ -28,6 +28,12 @@ const STOCK := [
 	"res://resources/items/bottle_of_water.tres",
 	"res://resources/items/bottle_of_beer.tres",
 	"res://resources/items/bottle_of_wine.tres",
+	"res://resources/items/autumn_cap.tres",
+	"res://resources/items/glowcap.tres",
+	"res://resources/items/ember_shard.tres",
+	"res://resources/items/witchs_ink.tres",
+	"res://resources/items/beast_horn.tres",
+	"res://resources/items/sealed_venom.tres",
 	"res://resources/items/arrow_bundle.tres",
 	"res://resources/items/quiver.tres",
 	"res://resources/items/dagger.tres",
@@ -70,6 +76,14 @@ const SHOPS := {
 }
 
 const DEFAULT_SHOP := "general"
+
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
 
 ## Which stall the player walked into. Set by Town before it changes scene.
 ##

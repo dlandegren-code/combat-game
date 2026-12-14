@@ -49,7 +49,7 @@ const BACKPLATE := "res://assets/UI/SPR_FantasyWarrior_Box_Background_Shadowed.p
 const ABILITY_ABBREV := {
 	"Move": "Mv", "Attack": "At", "Shove": "Sh", "Trip": "Tr",
 	"Ranged": "Rn", "Throw": "Th", "Pick Up": "Pk", "Firebolt": "Fb",
-	"Open/Close": "Op", "Prone": "Pr", "Sneak": "Sn",
+	"Open/Close": "Op", "Prone": "Pr", "Sneak": "Sn", "Heal": "He",
 }
 
 var _root: Control

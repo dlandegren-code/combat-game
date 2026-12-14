@@ -15,6 +15,14 @@ const CharacterClassesScript := preload("res://scripts/character_classes.gd")
 const TOWN_SCENE := "res://scenes/town.tscn"
 const CREATION_SCENE := "res://scenes/character_creation.tscn"
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 var _confirm_new: ConfirmationDialog
 
 

@@ -2008,12 +2008,17 @@ func _has_line_of_sight_from(from_tile: Vector3, target: Node) -> bool:
 	return result.collider == target
 
 
-func heal(amount: int) -> void:
+func heal(amount: int, gesture: bool = true) -> void:
 	## Put hit points back, and show it.
 	##
 	## THE one place hp goes up, the way take_damage is the one place it goes down. A potion
-	## goes through here, and so will a healing spell, a shrine or a night's rest — none of
+	## goes through here, and so does a healing spell, a shrine or a night's rest — none of
 	## which will have to be taught to bloom, animate or make a noise.
+	##
+	## `gesture` is the one thing a caller does have to decide. A POTION is drunk, so the
+	## receiving body plays the nearest thing the rig has to raising a hand to its mouth. A
+	## SPELL is cast by somebody else and the caster is already mid-cast, so the recipient
+	## miming a swig would be the wrong person doing the wrong thing. See HealAbility.
 	##
 	## A heal that would overflow is clamped and reports what was ACTUALLY restored: "+8 HP" on
 	## a character missing two is a lie about the potion you just spent.
@@ -2029,7 +2034,8 @@ func heal(amount: int) -> void:
 	_update_health_bar()
 	# The gesture: a hand raised to the mouth or held out. The rig has no drink or cast clip,
 	# and "interact" is the nearest thing to either — it is what Pick Up borrows too.
-	_play_attack_anim("interact-right")
+	if gesture:
+		_play_attack_anim("interact-right")
 	HealBurstScript.bloom(
 		get_parent(), global_position + Vector3(0, EYE_HEIGHT, 0), get_feet_y())
 

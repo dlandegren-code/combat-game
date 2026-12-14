@@ -392,6 +392,13 @@ func _on_bag_pressed(index: int) -> void:
 		else:
 			inv.use_consumable(index)
 		return
+	# A reagent is carried, not worn and not drunk: it waits in the pack for the bench that
+	# will want it. Clicking one must do nothing at all. Falling through to equip_weapon below
+	# would spend a whole turn learning nothing, and announce "Equipped Glowcap" over
+	# a body that cannot hold it — can_equip_in refuses every slot, so the turn was spent on a
+	# refusal.
+	if item.item_type == ItemResource.ItemType.REAGENT:
+		return
 	# InventoryComponent.equip works out the destination socket from the item's type, so this
 	# is the one call for a weapon, a shield, armour, a helmet or greaves alike.
 	if _active.has_method("equip_weapon"):

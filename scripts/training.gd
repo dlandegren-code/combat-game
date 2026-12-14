@@ -22,6 +22,14 @@ const SaveGameScript := preload("res://scripts/save_game.gd")
 
 const TOWN_SCENE := "res://scenes/town.tscn"
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 ## Which party member is being trained. An index rather than the character, so rebuilding the
 ## screen after a purchase does not have to go looking for them again.
 var _who: int = 0

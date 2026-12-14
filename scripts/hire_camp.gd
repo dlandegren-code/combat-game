@@ -16,6 +16,14 @@ const SaveGameScript := preload("res://scripts/save_game.gd")
 
 const TOWN_SCENE := "res://scenes/town.tscn"
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 ## The dismissal a player has already clicked once, by party index, or -1. Parting with
 ## somebody is permanent and takes their gear with them, so it asks twice — and it asks in
 ## place, on the button itself, rather than in a dialogue that would have to be built, focused

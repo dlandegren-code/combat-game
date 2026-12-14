@@ -46,6 +46,10 @@ var _follow_tween: Tween
 
 
 func _ready() -> void:
+	# Claim the viewport. Godot promotes a lone camera to current by itself, which is why this
+	# scene worked under plain Godot; Summer's embedded runtime brings its own current camera,
+	# so the combat floor never got drawn and only the 2D HUD appeared.
+	make_current()
 	_apply_orbit()
 	# Follow whoever is active. This matters more than it looks: the party now starts in the
 	# room north of the chamber, and a camera pinned to the chamber centre would open the game

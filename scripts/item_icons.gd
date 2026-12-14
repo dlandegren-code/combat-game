@@ -79,6 +79,10 @@ static func _by_type(item_type: int) -> String:
 			return POTION
 		ItemResource.ItemType.AMMO:
 			return ARROWS
+		ItemResource.ItemType.REAGENT:
+			# Falls back to a generic satchel only until the model is photographed, which is the
+			# path every other item with a model takes. A reagent has no drawn icon in the set.
+			return GENERIC
 	return GENERIC
 
 

@@ -14,6 +14,7 @@ extends Node
 ## on the way past.
 
 const SaveGameScript := preload("res://scripts/save_game.gd")
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
 
 const TOWN_SCENE := "res://scenes/town.tscn"
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
@@ -28,12 +29,25 @@ func _ready() -> void:
 
 
 func _route() -> void:
-	get_tree().change_scene_to_file(_next_screen())
+	var next := _next_screen()
+	var err := get_tree().change_scene_to_file(next)
+	if err != OK:
+		# Without this the failure is a blank viewport and nothing else: the engine reports
+		# only that it could not load the empty path it was handed.
+		push_error("Bootstrap could not open %s (error %d)." % [next, err])
 
 
 func _next_screen() -> String:
-	if GameState.has_party():
+	var state := _game_state()
+	# A missing autoload means "no party" rather than an error: the save file is the wider
+	# question, and answering it still routes correctly.
+	if state != null and state.has_party():
 		return TOWN_SCENE
 	if SaveGameScript.has_save():
 		return TITLE_SCENE
 	return CREATION_SCENE
+
+
+func _game_state() -> Node:
+	## The GameState autoload, looked up live. See game_state_ref.gd.
+	return GameStateRef.live()

@@ -6,7 +6,7 @@ extends "res://scripts/combatant.gd"
 
 # Slot order of the action bar / abilities list. Values are indices into `abilities`.
 enum Action { MOVE, ATTACK, SHOVE, TRIP, RANGED, THROW, PICKUP, FIREBOLT, INTERACT, PRONE,
-	SNEAK }
+	SNEAK, HEAL }
 
 const MoveAbilityScript := preload("res://scripts/abilities/move_ability.gd")
 const MeleeAttackAbilityScript := preload("res://scripts/abilities/melee_attack_ability.gd")
@@ -19,6 +19,7 @@ const FireboltAbilityScript := preload("res://scripts/abilities/firebolt_ability
 const InteractAbilityScript := preload("res://scripts/abilities/interact_ability.gd")
 const ProneAbilityScript := preload("res://scripts/abilities/prone_ability.gd")
 const SneakAbilityScript := preload("res://scripts/abilities/sneak_ability.gd")
+const HealAbilityScript := preload("res://scripts/abilities/heal_ability.gd")
 const ActionCursorsScript := preload("res://scripts/action_cursors.gd")
 
 const FireboltProjectileScript := preload("res://scripts/fx/firebolt_projectile.gd")
@@ -108,6 +109,9 @@ static func build_abilities() -> Array:
 		# Appended, never inserted: the hotbar stores ability INDICES per character, so putting
 		# a new action anywhere but the end would silently re-point everybody's saved cells.
 		SneakAbilityScript.new(),
+		# Appended for the same reason as Sneak. Everyone carries it, like Firebolt; can_cast
+		# is what turns it on, so only the wizard can actually use it.
+		HealAbilityScript.new(),
 	]
 
 
@@ -265,6 +269,23 @@ func _resolve_at(screen_pos: Vector2) -> Dictionary:
 	if action_pinned and abilities[selected_action].targets_self():
 		out.slot = selected_action
 		return out
+
+	# A pinned friendly action reads the party's bodies, and nothing else. When no ally is under
+	# the pointer it falls through to the floor, the same way a pinned Firebolt over empty ground
+	# becomes a Move.
+	if action_pinned and abilities[selected_action].targets_ally():
+		var ally_query := PhysicsRayQueryParameters3D.create(from, to)
+		ally_query.collision_mask = LAYER_PLAYER
+		var ally_result := space_state.intersect_ray(ally_query)
+		if not ally_result.is_empty() and "is_alive" in ally_result.collider:
+			var ally: Node = ally_result.collider
+			var pinned = abilities[selected_action]
+			out.target = ally
+			if pinned.can_target(self, ally):
+				out.slot = selected_action
+			else:
+				out.reason = pinned.unavailable_reason(self)
+			return out
 
 	# Enemies first: a body under the pointer is a stronger statement of intent than the floor
 	# it happens to be standing on.
@@ -503,8 +524,9 @@ func _handle_click(screen_pos: Vector2) -> void:
 		_start_path_move(res.approach, res.target)
 		return
 
-	if ability.targets_enemy():
-		_face_target(res.target)
+	if ability.targets_enemy() or ability.targets_ally():
+		if res.target != self:
+			_face_target(res.target)
 		_begin_action(res.slot)
 		# The turn is spent the moment the ability fires, so stop taking orders now rather than
 		# when it finishes: a Firebolt spends most of a second in the air, and without this the

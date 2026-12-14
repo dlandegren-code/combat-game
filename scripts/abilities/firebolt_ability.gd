@@ -69,6 +69,15 @@ func get_description(_actor) -> String:
 
 
 func get_damage_text(actor) -> String:
+	## The Ability contract does not promise a body: get_description, get_mana_cost and
+	## get_range are all asked with null from the town's party sheet, where a character's stats
+	## exist but no Combatant has been built. No caller passes null HERE today — the spell sheet
+	## always has a live combatant — so this is a latent crash closed rather than a live bug.
+	## Reading willpower off a missing actor would have taken the spell sheet down the day
+	## something asked it in town. With nobody to measure, quote the spell's own shape — the
+	## bonus it adds to spell power — rather than invent a total the real cast would beat.
+	if actor == null:
+		return "power + %d fire" % DAMAGE_BONUS
 	return "%d fire" % [actor.get_spell_power() + DAMAGE_BONUS]
 
 

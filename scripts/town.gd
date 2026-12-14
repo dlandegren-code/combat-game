@@ -60,7 +60,25 @@ var _fires_local: Array = []
 var _smoke_local: Array = []      ## the same, for chimney smoke
 
 
+## GameState, read live rather than through the autoload's global name. See
+## game_state_ref.gd for why.
+const GameStateRef := preload("res://scripts/game_state_ref.gd")
+var GameState: Node:
+	get:
+		return GameStateRef.live()
+
+
 func _ready() -> void:
+	# Summer's Play button launches the scene that is OPEN IN THE EDITOR, not
+	# application/run/main_scene (see viewer_play_mode.enter_play_mode, which only falls
+	# back to the main scene when no scene is open). Godot's F5 always runs bootstrap, so
+	# this never came up there -- but pressing Play on town.tscn skips bootstrap, the title
+	# screen and Continue, and the party arrives empty. Restoring from the save here makes
+	# the town playable whichever way it is entered.
+	#
+	# Only ever fires with NO party: bootstrap, Continue and character creation all arrive
+	# with one already in memory, so this cannot overwrite a live party.
+	_restore_party_if_empty()
 	# Arriving in town IS the checkpoint — see SaveGame for why this is the only place the game
 	# writes. Done first so that a failed save is on screen from the first frame.
 	_autosave()
@@ -122,6 +140,11 @@ func _build_world() -> void:
 	_camera.fov = TownLayoutScript.CAMERA_FOV
 	add_child(_camera)
 	_camera.look_at(TownLayoutScript.CAMERA_TARGET, Vector3.UP)
+	# Claim the viewport explicitly. Godot promotes the first camera in a viewport to current
+	# on its own, which is why this worked under plain Godot. Summer's embedded runtime
+	# arrives with a camera of its own already current, so being first is not enough: the
+	# town rendered onto a bare clear colour with only its 2D UI visible.
+	_camera.make_current()
 
 	_world = Node3D.new()
 	_world.name = "Clearing"
@@ -579,7 +602,14 @@ func _position_signs() -> void:
 	## who is standing right there and a few pixels up still points at them.
 	if _camera == null:
 		return
-	var viewport := get_viewport().get_visible_rect().size
+	# The Summer editor re-parents the scene when Play restarts and then resizes the
+	# viewport, which reaches here through the size_changed connection while this node is
+	# briefly out of the tree. get_viewport() is null for that moment, and the unguarded
+	# call threw on every restart, taking the rest of the frame's layout with it.
+	var tree_viewport := get_viewport()
+	if tree_viewport == null:
+		return
+	var viewport := tree_viewport.get_visible_rect().size
 	var taken: Array = []
 	for sign_entry in _signs:
 		var button: Button = sign_entry["button"]
@@ -801,8 +831,27 @@ func _toast_host() -> Control:
 
 # --- Party state -----------------------------------------------------------
 
+func _restore_party_if_empty() -> void:
+	## Put the saved party back when the town is the FIRST scene of the run.
+	##
+	## Summer's Play button boots whatever scene is open in the editor. Pressing it with a
+	## service scene showing, or with town.tscn open, skips bootstrap entirely -- and
+	## bootstrap, the title screen's Continue and character creation are the only three
+	## places that ever load the save. Without this, playing town directly gives the
+	## clearing with nobody in it, which reads as a lost save rather than as an
+	## unusual way in.
+	##
+	## Deliberately narrow: it fires ONLY when there is no party in memory, so arriving
+	## the normal way can never have it overwrite the party the player is carrying.
+	if GameState == null or GameState.has_party():
+		return
+	if SaveGameScript.load_into_state():
+		_save_note = "Loaded your saved party."
+
+
 func _autosave() -> void:
-	if not GameState.has_party():
+	var state := GameState
+	if state == null or not state.has_party():
 		return
 	if SaveGameScript.save():
 		_save_note = "Saved."
